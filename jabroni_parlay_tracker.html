@@ -1,0 +1,2464 @@
+<!DOCTYPE html><html lang="en" class="dark w-full max-w-full overflow-x-hidden"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jabroni Parlay Tracker</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            slateDark: '#0b0f17',
+            cardDark: '#131a26',
+            cardBorder: '#1e293b',
+          }
+        }
+      }
+    };
+  </script>
+</head>
+<body class="bg-slateDark text-slate-100 font-sans antialiased min-h-[1024px] w-full max-w-full overflow-x-hidden pb-12 selection:bg-emerald-500/30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-2 max-w-[92vw]">
+    <div class="bg-emerald-600 text-white font-semibold text-xs sm:text-sm px-4 py-2.5 rounded-full shadow-2xl shadow-black/80 flex items-center gap-2">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"></path>
+      </svg>
+      <span id="toast-text" class="truncate">Copied to clipboard!</span>
+    </div>
+  </div>
+
+  <!-- Main Container -->
+  <div class="w-full max-w-5xl mx-auto px-2.5 sm:px-5 pt-3 sm:pt-5">
+
+    <!-- Top Header & Stacked Scan/Tools Controls -->
+    <div class="mb-2.5 space-y-2">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="header-leg-badge" class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400/25 to-amber-600/10 border border-amber-400/40 text-amber-400 font-black text-sm shadow-inner shrink-0">
+            12
+          </span>
+          <div class="min-w-0">
+            <h1 id="header-slip-title" class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-tight truncate">
+              Jabroni Parlay Tracker
+            </h1>
+          </div>
+        </div>
+
+        <!-- Compact Stacked Scan Slip + Gear Tools Pill -->
+        <div class="flex flex-col gap-1 shrink-0 w-24">
+          <button id="scan-slip-btn" onclick="openScannerModal(&#39;NEW&#39;)" class="w-full px-2 py-1 rounded-lg bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-[10px] font-black text-slate-950 shadow-md shadow-amber-950/40 flex items-center justify-center gap-1 transition active:scale-95">
+            <svg class="w-3 h-3 shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            <span>+ Scan Slip</span>
+          </button>
+
+          <button id="tools-toggle-btn" onclick="toggleToolsDrawer()" aria-expanded="false" class="w-full px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[10px] font-bold text-slate-200 flex items-center justify-center gap-1 transition active:scale-95" title="Open Demo, Export, and Share tools">
+            <svg class="w-3 h-3 shrink-0 text-slate-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+            </svg>
+            <span>Tools</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Collapsible Gear Tools Drawer (Demo Sim, Export HTML, Share, Reset Scores) -->
+      <div id="tools-drawer" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-2xl bg-cardDark/95 border border-cardBorder p-2 shadow-lg">
+        <button id="demo-sim-btn" onclick="toggleDemoSimulation()" class="px-2 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-[11px] font-bold text-amber-300 flex items-center justify-center gap-1 transition active:scale-95">
+          <span>Demo Sim</span>
+        </button>
+
+        <button id="export-html-btn" onclick="exportPreloadedHtml()" class="px-2 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-sky-300 flex items-center justify-center gap-1 transition active:scale-95" title="Download standalone HTML with this parlay pre-loaded for Google Sites">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V3"></path>
+          </svg>
+          <span>Export</span>
+        </button>
+
+        <button id="share-btn" onclick="copySummary()" class="px-2 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-[11px] font-bold text-white shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-1 transition active:scale-95">
+          <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+          </svg>
+          <span>Share</span>
+        </button>
+
+        <button id="reset-btn" onclick="resetCurrentSlip()" class="px-2 py-1.5 rounded-xl bg-slate-900/90 hover:bg-rose-950/60 border border-slate-700 hover:border-rose-500/40 text-[11px] font-semibold text-slate-300 hover:text-rose-300 flex items-center justify-center gap-1 transition active:scale-95">
+          <span>Reset Scores</span>
+        </button>
+      </div>
+
+      <!-- Saved Slips Switcher Bar (Always visible under header) -->
+      <div id="slip-switcher-bar" class="rounded-2xl bg-cardDark/90 border border-cardBorder p-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-1.5 overflow-x-auto min-w-0 flex-1" id="saved-slips-pills">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="delete-slip-btn" onclick="deleteCurrentSlip()" class="hidden px-2 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-900/80 border border-rose-500/30 text-[11px] font-bold text-rose-300 transition active:scale-95" title="Delete this saved slip">
+            Delete
+          </button>
+        </div>
+      </div>
+
+      <!-- Smart Polling Status Banner -->
+      <div id="sync-bar" class="rounded-2xl bg-cardDark border border-cardBorder p-2.5 shadow-lg flex items-stretch gap-2.5">
+        <!-- Left Stacked Refresh & Auto: ON Controls -->
+        <div id="sync-extra-controls" class="flex flex-col justify-between gap-1 shrink-0 w-[72px]">
+          <button id="sync-now-btn" onclick="syncEspnScores(true)" class="w-full flex-1 px-1.5 py-1 rounded-lg text-[9px] font-bold bg-sky-700 hover:bg-sky-600 text-white shadow transition active:scale-95 flex items-center justify-center gap-1 whitespace-nowrap">
+            <svg id="sync-spin-icon" class="w-2.5 h-2.5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            <span>Refresh</span>
+          </button>
+
+          <button id="auto-sync-toggle" onclick="toggleAutoSync()" class="w-full flex-1 px-1.5 py-1 rounded-lg text-[9px] font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition active:scale-95 flex items-center justify-center whitespace-nowrap">
+            Auto: ON
+          </button>
+        </div>
+
+        <!-- Right Status Info -->
+        <div class="min-w-0 flex-1 flex flex-col justify-between gap-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="smart-mode-dot" class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>
+            <span id="smart-mode-pill" class="px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-400/30 shrink-0 whitespace-nowrap">
+              STANDBY (10M)
+            </span>
+            <span id="smart-countdown-badge" class="text-[10px] font-bold text-slate-300 truncate">
+              Next check in 10m 00s
+            </span>
+          </div>
+
+          <div class="pt-1 border-t border-slate-800/80 space-y-0.5">
+            <p id="smart-mode-desc" class="text-[10px] text-slate-300 leading-tight truncate">
+              Smart Refresh: Standby — 30s live once games kick off.
+            </p>
+            <p id="sync-last-updated" class="text-[10px] text-slate-300 leading-tight truncate">
+              Connecting to ESPN live scoreboards...
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Summary Hero Card -->
+    <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-cardDark to-slateDark border border-cardBorder p-3 sm:p-4 shadow-2xl mb-3">
+      
+      <!-- Dynamic Overall Parlay Status Banner -->
+      <div id="parlay-banner" class="rounded-xl px-3 py-2.5 mb-2.5 border flex items-center justify-between gap-2 transition-all duration-300 bg-amber-500/10 border-amber-500/30">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="banner-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span id="status-pill" class="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950">ALIVE</span>
+              <span id="banner-title" class="text-sm font-black tracking-wide uppercase text-amber-300 truncate">
+                0 / 12 LEGS WON
+              </span>
+            </div>
+            <div id="banner-subtitle" class="text-[11px] text-slate-300/90 mt-0.5 truncate">
+              12 legs remaining • Smart battery-saver refresh active
+            </div>
+          </div>
+        </div>
+        <div id="banner-badge" class="text-right shrink-0">
+          <span class="inline-block px-2 py-1 rounded-lg bg-slate-900/80 border border-slate-700/80 text-xs font-extrabold text-amber-400">
+            0 / 12
+          </span>
+        </div>
+      </div>
+
+      <!-- Segment Visual Progress Bar -->
+      <div class="mb-1 flex items-center justify-between text-[11px] font-semibold text-slate-400">
+        <span id="progress-title">Progress</span>
+        <span id="progress-legend">0 Won • 0 Covering • 12 Pre • 0 Lost</span>
+      </div>
+      <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden mb-2.5 flex gap-1 p-0.5 border border-slate-800" id="progress-segments">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Financial Stats Grid -->
+      <div class="grid grid-cols-4 gap-1">
+        <div class="rounded-lg bg-slate-950/75 border border-slate-800/90 px-1.5 py-1.5 min-w-0">
+          <div class="text-[9px] font-semibold text-slate-400 uppercase tracking-tight">Wager</div>
+          <div id="stat-wager" class="text-[11px] sm:text-sm font-extrabold text-white mt-0.5 tracking-tight">$10.00</div>
+        </div>
+        <div class="rounded-lg bg-slate-950/75 border border-slate-800/90 px-1.5 py-1.5 min-w-0">
+          <div class="text-[9px] font-semibold text-slate-400 uppercase tracking-tight">Odds</div>
+          <div id="stat-odds" class="text-[11px] sm:text-sm font-extrabold text-amber-400 mt-0.5 tracking-tight">+117991</div>
+        </div>
+        <div class="rounded-lg bg-slate-950/75 border border-slate-800/90 px-1.5 py-1.5 min-w-0">
+          <div class="text-[9px] font-semibold text-slate-400 uppercase tracking-tight">To Win</div>
+          <div id="stat-towin" class="text-[11px] sm:text-sm font-extrabold text-emerald-400 mt-0.5 tracking-tight">$11,799.05</div>
+        </div>
+        <div class="rounded-lg bg-emerald-950/35 border border-emerald-500/30 px-1.5 py-1.5 min-w-0">
+          <div class="text-[9px] font-semibold text-emerald-300/80 uppercase tracking-tight">Payout</div>
+          <div id="stat-pays" class="text-[11px] sm:text-sm font-black text-emerald-400 mt-0.5 tracking-tight">$11,809.05</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Cards Container -->
+    <div id="legs-container" class="grid grid-cols-1 md:grid-cols-2 gap-2.5 items-start">
+      <!-- Cards rendered dynamically -->
+    </div>
+
+    <!-- Footer Info -->
+    <div class="mt-6 text-center text-[11px] text-slate-500 space-y-1 px-2">
+      <p>Smart Polling: 30s during live games • 60s near kickoff • 10m pre-game standby • Stops when all games go Final</p>
+      <p>Supports multi-screenshot bet slip scanning with automatic overlap deduplication &amp; Google Sites HTML export.</p>
+    </div>
+  </div>
+
+  <!-- MULTI-SCREENSHOT BET SLIP SCANNER MODAL -->
+  <div id="scanner-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm overflow-y-auto p-3 sm:p-5">
+    <div class="min-h-full flex items-center justify-center">
+      <div class="w-full max-w-xl rounded-2xl bg-[#111827] border border-slate-700/90 shadow-2xl overflow-hidden">
+        
+        <!-- Modal Header -->
+        <div class="px-4 py-3.5 bg-slate-900/90 border-b border-slate-800 flex items-center justify-between gap-2">
+          <div>
+            <h2 id="modal-title" class="text-base sm:text-lg font-extrabold text-white">Scan Bet Slip Screenshots</h2>
+            <p id="modal-subtitle" class="text-[11px] text-slate-400">Upload 1 or multiple overlapping screenshots — duplicates are removed automatically</p>
+          </div>
+          <button onclick="closeScannerModal()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center font-bold">
+            ✕
+          </button>
+        </div>
+
+        <!-- Mode Tabs: Image Scanner vs Manual/Text Paste -->
+        <div class="px-4 pt-3 flex gap-2 border-b border-slate-800/90 bg-slate-950/40">
+          <button id="tab-image-scan" onclick="switchScannerTab(&#39;IMAGE&#39;)" class="pb-2.5 px-2 text-xs font-extrabold border-b-2 border-amber-400 text-amber-400 transition">
+            Screenshot Scanner (AI)
+          </button>
+          <button id="tab-manual-add" onclick="switchScannerTab(&#39;MANUAL&#39;)" class="pb-2.5 px-2 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition">
+            Manual / Quick Builder
+          </button>
+        </div>
+
+        <!-- TAB 1: IMAGE SCANNER -->
+        <div id="scanner-image-panel" class="p-4 space-y-4">
+          
+          <!-- Target Mode Selector -->
+          <div class="space-y-2 rounded-xl bg-slate-950/70 border border-slate-800 p-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-300">Action:</span>
+              <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+                <button id="mode-new-btn" onclick="setScannerTargetMode(&#39;NEW&#39;)" class="px-2 py-1 rounded-md text-[11px] font-bold bg-amber-500 text-slate-950 transition">
+                  New Slip
+                </button>
+                <button id="mode-replace-btn" onclick="setScannerTargetMode(&#39;REPLACE&#39;)" class="px-2 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition">
+                  Overwrite
+                </button>
+                <button id="mode-merge-btn" onclick="setScannerTargetMode(&#39;MERGE&#39;)" class="px-2 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition">
+                  Add Legs
+                </button>
+              </div>
+            </div>
+            <div id="replace-slip-picker" class="hidden flex items-center justify-between gap-2 pt-2 border-t border-slate-800/80">
+              <label for="replace-slip-select" class="text-[11px] font-semibold text-slate-400 shrink-0">Overwrite pill:</label>
+              <select id="replace-slip-select" class="flex-1 min-w-0 h-8 px-2 rounded-lg bg-slate-900 border border-slate-700 text-xs font-semibold text-white focus:border-amber-400 focus:outline-none"></select>
+            </div>
+          </div>
+
+          <!-- Gemini API Key Setup (Saved Locally Only) -->
+          <div class="rounded-xl bg-slate-950/70 border border-slate-800 p-3">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <label for="gemini-api-key-input" class="text-[11px] font-bold text-slate-300">
+                Free Gemini API Key <span class="text-slate-500 font-normal">(stored only on your phone)</span>
+              </label>
+              <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-sky-400 hover:underline">
+                Get free key ↗
+              </a>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <input id="gemini-api-key-input" type="password" placeholder="AIzaSy..." oninput="saveApiKeyLocally(this.value)" class="flex-1 h-9 px-3 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs text-white placeholder-slate-500">
+              <button type="button" onclick="toggleApiKeyVisibility()" class="px-2.5 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-300">
+                Show
+              </button>
+            </div>
+          </div>
+
+          <!-- Multi-File Dropzone / Gallery Picker -->
+          <div>
+            <label for="slip-files-input" class="block cursor-pointer rounded-2xl border-2 border-dashed border-slate-700 hover:border-amber-400/70 bg-slate-950/60 hover:bg-slate-900/70 p-5 text-center transition">
+              <div class="w-10 h-10 rounded-full bg-amber-500/15 border border-amber-400/30 text-amber-400 flex items-center justify-center mx-auto mb-2">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                </svg>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-white">Tap to select bet slip screenshots</p>
+              <p class="text-[11px] text-slate-400 mt-1">Select 1 or multiple overlapping screenshots at once (Caesars, DraftKings, FanDuel, etc.)</p>
+              <input id="slip-files-input" type="file" accept="image/*" multiple onchange="handleFilesSelected(event)" class="hidden">
+            </label>
+
+            <!-- Selected Thumbnails Strip -->
+            <div id="selected-thumbs-container" class="hidden mt-3">
+              <div class="flex items-center justify-between mb-1.5">
+                <span id="selected-files-count" class="text-[11px] font-bold text-amber-300">0 screenshots selected</span>
+                <button onclick="clearSelectedFiles()" class="text-[11px] font-semibold text-rose-400 hover:underline">Clear all</button>
+              </div>
+              <div id="selected-thumbs-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Scan Action Button -->
+          <button id="run-scan-btn" onclick="processSlipScreenshots()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
+            <span id="run-scan-label">Scan &amp; Deduplicate Screenshots</span>
+          </button>
+
+          <!-- Error Alert Box -->
+          <div id="scanner-error-box" class="hidden rounded-xl bg-rose-950/70 border border-rose-500/40 p-3 text-xs text-rose-200"></div>
+
+          <!-- Extracted Preview & Confirmation Section -->
+          <div id="extracted-review-box" class="hidden space-y-3 pt-2 border-t border-slate-800">
+            <div class="flex items-center justify-between">
+              <span id="extracted-summary-badge" class="text-xs font-extrabold text-emerald-400">Extracted 0 unique legs</span>
+              <span id="extracted-dedup-note" class="text-[10px] font-semibold text-slate-400"></span>
+            </div>
+
+            <!-- Editable Slip Meta -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="col-span-2">
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Slip Title</label>
+                <input id="review-slip-title" type="text" class="w-full h-8 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Wager ($)</label>
+                <input id="review-slip-wager" type="text" class="w-full h-8 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Pays ($)</label>
+                <input id="review-slip-pays" type="text" class="w-full h-8 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-emerald-400">
+              </div>
+            </div>
+
+            <!-- Checklist of Extracted Unique Legs -->
+            <div id="review-legs-list" class="max-h-60 overflow-y-auto space-y-1.5 pr-1"></div>
+
+            <button onclick="confirmAndApplyExtractedSlip()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg transition active:scale-[0.99]">
+              Save &amp; Launch Live Tracker
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 2: MANUAL QUICK BUILDER -->
+        <div id="scanner-manual-panel" class="hidden p-4 space-y-3">
+          <p class="text-xs text-slate-400">Add a single leg manually to your active parlay without an API key:</p>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">League</label>
+              <select id="man-sport" class="w-full h-9 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+                <option value="nfl">NFL</option>
+                <option value="ncaaf">NCAAF (College Football)</option>
+                <option value="nba">NBA</option>
+                <option value="ncaab">NCAAB (College Hoops)</option>
+                <option value="nhl">NHL</option>
+                <option value="mlb">MLB</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Game Day</label>
+              <select id="man-day" class="w-full h-9 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+                <option value="THU">THU</option>
+                <option value="FRI">FRI</option>
+                <option value="SAT">SAT</option>
+                <option value="SUN" selected>SUN</option>
+                <option value="MON">MON</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Away Team (e.g. Eagles)</label>
+              <input id="man-away" type="text" placeholder="Philadelphia Eagles" class="w-full h-9 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Away Abbr (e.g. PHI)</label>
+              <input id="man-away-abbr" type="text" placeholder="PHI" maxlength="5" class="w-full h-9 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white uppercase">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Home Team (e.g. Cowboys)</label>
+              <input id="man-home" type="text" placeholder="Dallas Cowboys" class="w-full h-9 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Home Abbr (e.g. DAL)</label>
+              <input id="man-home-abbr" type="text" placeholder="DAL" maxlength="5" class="w-full h-9 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white uppercase">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Your Pick Side</label>
+              <select id="man-pick-side" class="w-full h-9 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+                <option value="AWAY">Away Team</option>
+                <option value="HOME">Home Team</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Bet Type</label>
+              <select id="man-bet-type" class="w-full h-9 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs font-bold text-white">
+                <option value="Spread">Spread</option>
+                <option value="Money Line">Money Line</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Spread Line (e.g. -6.5)</label>
+              <input id="man-line" type="number" step="0.5" placeholder="-6.5" class="w-full h-9 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Odds (e.g. -110)</label>
+              <input id="man-odds" type="text" placeholder="-110" value="-110" class="w-full h-9 px-2.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+            </div>
+          </div>
+
+          <button onclick="addManualLegToCurrentSlip()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition">
+            + Add Leg to Active Parlay
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Default Pre-Loaded Slips (Export HTML updates this block so shared Google Sites links open directly with the active parlay)
+    const DEFAULT_SLIPS = [
+      {
+        slipId: "caesars_dec2026_12leg",
+        title: "Parlay Tracker",
+        sportsbook: "Caesars Sportsbook",
+        totalOdds: "+117991",
+        wager: "$10.00",
+        toWin: "$11,799.05",
+        pays: "$11,809.05",
+        isDefault: true,
+        legs: [
+          {
+            id: 1,
+            sport: "nfl",
+            pickTeam: "Philadelphia Eagles",
+            pickAbbr: "PHI",
+            betType: "Money Line",
+            line: null,
+            odds: "-225",
+            awayTeam: "Philadelphia Eagles",
+            awayAbbr: "PHI",
+            homeTeam: "Arizona Cardinals",
+            homeAbbr: "ARI",
+            day: "SUN",
+            time: "4:05 PM",
+            kickoffIso: "2026-12-06T16:05:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          },
+          {
+            id: 2,
+            sport: "nfl",
+            pickTeam: "Cincinnati Bengals",
+            pickAbbr: "CIN",
+            betType: "Spread",
+            line: -7.0,
+            odds: "-112",
+            awayTeam: "Cincinnati Bengals",
+            awayAbbr: "CIN",
+            homeTeam: "Cleveland Browns",
+            homeAbbr: "CLE",
+            day: "SUN",
+            time: "1:00 PM",
+            kickoffIso: "2026-12-06T13:00:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          },
+          {
+            id: 3,
+            sport: "nfl",
+            pickTeam: "San Francisco 49ers",
+            pickAbbr: "SF",
+            betType: "Spread",
+            line: -6.5,
+            odds: "-108",
+            awayTeam: "San Francisco 49ers",
+            awayAbbr: "SF",
+            homeTeam: "New York Giants",
+            homeAbbr: "NYG",
+            day: "SUN",
+            time: "1:00 PM",
+            kickoffIso: "2026-12-06T13:00:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          },
+          {
+            id: 4,
+            sport: "nfl",
+            pickTeam: "Seattle Seahawks",
+            pickAbbr: "SEA",
+            betType: "Spread",
+            line: -6.5,
+            odds: "-110",
+            awayTeam: "Dallas Cowboys",
+            awayAbbr: "DAL",
+            homeTeam: "Seattle Seahawks",
+            homeAbbr: "SEA",
+            day: "MON",
+            time: "8:15 PM",
+            kickoffIso: "2026-12-07T20:15:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          },
+          {
+            id: 5,
+            sport: "nfl",
+            pickTeam: "Detroit Lions",
+            pickAbbr: "DET",
+            betType: "Spread",
+            line: -5.0,
+            odds: "-106",
+            awayTeam: "Detroit Lions",
+            awayAbbr: "DET",
+            homeTeam: "Atlanta Falcons",
+            homeAbbr: "ATL",
+            day: "SUN",
+            time: "1:00 PM",
+            kickoffIso: "2026-12-06T13:00:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          },
+          {
+            id: 6,
+            sport: "ncaaf",
+            pickTeam: "Wake Forest Demon Deacons",
+            pickAbbr: "WAKE",
+            betType: "Spread",
+            line: 3.0,
+            odds: "-106",
+            awayTeam: "Wake Forest Demon Deacons",
+            awayAbbr: "WAKE",
+            homeTeam: "Miami (FL) Hurricanes",
+            homeAbbr: "MIA",
+            day: "SAT",
+            time: "12:00 PM",
+            kickoffIso: "2026-12-05T12:00:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          },
+          {
+            id: 7,
+            sport: "ncaaf",
+            pickTeam: "Indiana Hoosiers",
+            pickAbbr: "IU",
+            betType: "Spread",
+            line: -14.0,
+            odds: "-108",
+            awayTeam: "Indiana Hoosiers",
+            awayAbbr: "IU",
+            homeTeam: "UCLA Bruins",
+            homeAbbr: "UCLA",
+            day: "SAT",
+            time: "8:00 PM",
+            kickoffIso: "2026-12-05T20:00:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          },
+          {
+            id: 8,
+            sport: "ncaaf",
+            pickTeam: "Toledo Rockets",
+            pickAbbr: "TOL",
+            betType: "Spread",
+            line: -7.5,
+            odds: "-106",
+            awayTeam: "Toledo Rockets",
+            awayAbbr: "TOL",
+            homeTeam: "Buffalo Bulls",
+            homeAbbr: "BUFF",
+            day: "SAT",
+            time: "12:00 PM",
+            kickoffIso: "2026-12-05T12:00:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          },
+          {
+            id: 9,
+            sport: "ncaaf",
+            pickTeam: "Georgia Bulldogs",
+            pickAbbr: "UGA",
+            betType: "Spread",
+            line: -8.5,
+            odds: "-106",
+            awayTeam: "Texas Longhorns",
+            awayAbbr: "TEX",
+            homeTeam: "Georgia Bulldogs",
+            homeAbbr: "UGA",
+            day: "SAT",
+            time: "4:00 PM",
+            kickoffIso: "2026-12-05T16:00:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          },
+          {
+            id: 10,
+            sport: "nfl",
+            pickTeam: "Buffalo Bills",
+            pickAbbr: "BUF",
+            betType: "Money Line",
+            line: null,
+            odds: "-480",
+            awayTeam: "Buffalo Bills",
+            awayAbbr: "BUF",
+            homeTeam: "New England Patriots",
+            homeAbbr: "NE",
+            day: "SUN",
+            time: "4:25 PM",
+            kickoffIso: "2026-12-06T16:25:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          },
+          {
+            id: 11,
+            sport: "nfl",
+            pickTeam: "Pittsburgh Steelers",
+            pickAbbr: "PIT",
+            betType: "Spread",
+            line: 2.5,
+            odds: "-112",
+            awayTeam: "Houston Texans",
+            awayAbbr: "HOU",
+            homeTeam: "Pittsburgh Steelers",
+            homeAbbr: "PIT",
+            day: "SUN",
+            time: "8:20 PM",
+            kickoffIso: "2026-12-06T20:20:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          },
+          {
+            id: 12,
+            sport: "nfl",
+            pickTeam: "Washington Commanders",
+            pickAbbr: "WAS",
+            betType: "Spread",
+            line: -3.5,
+            odds: "-115",
+            awayTeam: "Washington Commanders",
+            awayAbbr: "WAS",
+            homeTeam: "Tennessee Titans",
+            homeAbbr: "TEN",
+            day: "SUN",
+            time: "1:00 PM",
+            kickoffIso: "2026-12-06T13:00:00-05:00",
+            awayScore: "",
+            homeScore: "",
+            gameState: "PRE",
+            clockDetail: "",
+            source: "SCHEDULED",
+            manualEdited: false,
+            manualOverride: null
+          }
+        ]
+      }
+    ];
+
+    // Background ESPN official abbreviation & team name lookup (hidden from UI)
+    const ESPN_TEAM_ALIASES = {
+      "nfl:PHI": { abbrs: ["PHI"], names: ["PHILADELPHIA EAGLES", "PHILADELPHIA", "EAGLES"] },
+      "nfl:ARI": { abbrs: ["ARI"], names: ["ARIZONA CARDINALS", "ARIZONA", "CARDINALS"] },
+      "nfl:CIN": { abbrs: ["CIN"], names: ["CINCINNATI BENGALS", "CINCINNATI", "BENGALS"] },
+      "nfl:CLE": { abbrs: ["CLE"], names: ["CLEVELAND BROWNS", "CLEVELAND", "BROWNS"] },
+      "nfl:SF":  { abbrs: ["SF"],  names: ["SAN FRANCISCO 49ERS", "SAN FRANCISCO", "49ERS"] },
+      "nfl:NYG": { abbrs: ["NYG"], names: ["NEW YORK GIANTS", "GIANTS"] },
+      "nfl:DAL": { abbrs: ["DAL"], names: ["DALLAS COWBOYS", "DALLAS", "COWBOYS"] },
+      "nfl:SEA": { abbrs: ["SEA"], names: ["SEATTLE SEAHAWKS", "SEATTLE", "SEAHAWKS"] },
+      "nfl:DET": { abbrs: ["DET"], names: ["DETROIT LIONS", "DETROIT", "LIONS"] },
+      "nfl:ATL": { abbrs: ["ATL"], names: ["ATLANTA FALCONS", "ATLANTA", "FALCONS"] },
+      "nfl:BUF": { abbrs: ["BUF"], names: ["BUFFALO BILLS", "BUFFALO", "BILLS"] },
+      "nfl:NE":  { abbrs: ["NE"],  names: ["NEW ENGLAND PATRIOTS", "NEW ENGLAND", "PATRIOTS"] },
+      "nfl:HOU": { abbrs: ["HOU"], names: ["HOUSTON TEXANS", "HOUSTON", "TEXANS"] },
+      "nfl:PIT": { abbrs: ["PIT"], names: ["PITTSBURGH STEELERS", "PITTSBURGH", "STEELERS"] },
+      "nfl:WAS": { abbrs: ["WSH", "WAS"], names: ["WASHINGTON COMMANDERS", "WASHINGTON", "COMMANDERS"] },
+      "nfl:TEN": { abbrs: ["TEN"], names: ["TENNESSEE TITANS", "TENNESSEE", "TITANS"] },
+      "ncaaf:WAKE": { abbrs: ["WAKE", "WF"], names: ["WAKE FOREST DEMON DEACONS", "WAKE FOREST"] },
+      "ncaaf:MIA":  { abbrs: ["MIA"], names: ["MIAMI HURRICANES", "MIAMI (FL) HURRICANES", "MIAMI"] },
+      "ncaaf:IU":   { abbrs: ["IU", "IND"], names: ["INDIANA HOOSIERS", "INDIANA"] },
+      "ncaaf:UCLA": { abbrs: ["UCLA"], names: ["UCLA BRUINS", "UCLA"] },
+      "ncaaf:TOL":  { espnId: "2649", abbrs: ["TOL"], names: ["TOLEDO ROCKETS", "TOLEDO"] },
+      "ncaaf:BUFF": { espnId: "2084", abbrs: ["UB", "BUFF", "BUF"], names: ["BUFFALO BULLS", "BUFFALO"] },
+      "ncaaf:TEX":  { abbrs: ["TEX"], names: ["TEXAS LONGHORNS", "TEXAS"] },
+      "ncaaf:UGA":  { abbrs: ["UGA"], names: ["GEORGIA BULLDOGS", "GEORGIA"] }
+    };
+
+    const ESPN_SPORT_ENDPOINTS = {
+      nfl: ["https://site.api.espn.com/apis/site/v2/sports/football/nfl/scoreboard"],
+      ncaaf: [
+        "https://site.api.espn.com/apis/site/v2/sports/football/college-football/scoreboard?groups=80&limit=200"
+      ],
+      nba: ["https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"],
+      ncaab: ["https://site.api.espn.com/apis/site/v2/sports/basketball/mens-college-basketball/scoreboard?groups=50&limit=200"],
+      nhl: ["https://site.api.espn.com/apis/site/v2/sports/hockey/nhl/scoreboard"],
+      mlb: ["https://site.api.espn.com/apis/site/v2/sports/baseball/mlb/scoreboard"]
+    };
+
+    const STORAGE_SLIPS_KEY = 'parlay_tracker_slips_v6';
+    const STORAGE_ACTIVE_ID_KEY = 'parlay_tracker_active_id_v6';
+    const STORAGE_API_KEY = 'parlay_gemini_api_key';
+
+    let savedSlips = [];
+    let activeSlipId = '';
+
+    function loadInitialSlips() {
+      try {
+        const storedSlipsRaw = localStorage.getItem(STORAGE_SLIPS_KEY);
+        const storedActiveId = localStorage.getItem(STORAGE_ACTIVE_ID_KEY);
+        if (storedSlipsRaw) {
+          const parsed = JSON.parse(storedSlipsRaw);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            savedSlips = parsed;
+            activeSlipId = storedActiveId && savedSlips.some(s => s.slipId === storedActiveId)
+              ? storedActiveId
+              : savedSlips[0].slipId;
+            return;
+          }
+        }
+      } catch (e) {
+        // Fallback to DEFAULT_SLIPS
+      }
+      savedSlips = JSON.parse(JSON.stringify(DEFAULT_SLIPS));
+      activeSlipId = savedSlips[0].slipId;
+    }
+
+    loadInitialSlips();
+
+    function getActiveSlip() {
+      return savedSlips.find(s => s.slipId === activeSlipId) || savedSlips[0];
+    }
+
+    function saveAllSlipsState() {
+      try {
+        localStorage.setItem(STORAGE_SLIPS_KEY, JSON.stringify(savedSlips));
+        localStorage.setItem(STORAGE_ACTIVE_ID_KEY, activeSlipId);
+      } catch (e) {
+        // Ignore storage restrictions
+      }
+    }
+
+    let currentFilter = 'ALL';
+    let screenshotMode = false;
+    let autoSyncEnabled = true;
+    let demoActive = false;
+
+    // Smart Polling State
+    let smartMode = 'STANDBY';
+    let secondsUntilNextSync = 600;
+    let smartTickerInterval = null;
+    let isFetchingNow = false;
+
+    // Scanner Modal State
+    let scannerTargetMode = 'NEW'; // 'NEW' or 'MERGE'
+    let selectedImageFiles = [];
+    let pendingExtractedSlip = null;
+
+    function formatSpread(line) {
+      if (line === null || line === undefined || line === '') return '';
+      const num = Number(line);
+      return num > 0 ? `+${num.toFixed(1)}` : num.toFixed(1);
+    }
+
+    function formatSignedMargin(val) {
+      const rounded = Number(val.toFixed(1));
+      if (rounded > 0) return `+${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}`;
+      return `${Number.isInteger(rounded) ? rounded : rounded.toFixed(1)}`;
+    }
+
+    function formatDuration(sec) {
+      if (sec <= 0) return '0s';
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      if (m > 0) return `${m}m ${String(s).padStart(2, '0')}s`;
+      return `${s}s`;
+    }
+
+    function normalizeTeamText(str) {
+      return (str || '')
+        .toUpperCase()
+        .replace(/\(FL\)/g, '')
+        .replace(/[^A-Z0-9\s]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim();
+    }
+
+    // Build canonical deduplication key so overlapping screenshots never produce duplicate legs
+    function buildLegDedupKey(leg) {
+      const a = normalizeTeamText(leg.awayTeam || leg.awayAbbr);
+      const h = normalizeTeamText(leg.homeTeam || leg.homeAbbr);
+      const pair = [a, h].sort().join('@');
+      const market = (leg.betType || '').toLowerCase().includes('money') ? 'ML' : 'SPREAD';
+      const lineStr = market === 'ML' ? '0' : String(Number(leg.line || 0));
+      const pick = normalizeTeamText(leg.pickTeam || leg.pickAbbr);
+      return `${pair}|${market}|${lineStr}|${pick}`;
+    }
+
+    // Render Saved Slips Switcher Bar
+    function renderSlipSwitcher() {
+      const container = document.getElementById('saved-slips-pills');
+      const deleteBtn = document.getElementById('delete-slip-btn');
+      if (!container) return;
+
+      container.innerHTML = '';
+      savedSlips.forEach((slip, idx) => {
+        const isActive = slip.slipId === activeSlipId;
+        const btn = document.createElement('button');
+        btn.className = isActive
+          ? 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-500 text-slate-950 shadow whitespace-nowrap transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-300 border border-slate-700/80 whitespace-nowrap transition';
+        const baseTitle = slip.title && !/^\d+-Leg Parlay Tracker$/i.test(slip.title)
+          ? slip.title
+          : (slip.legs.length === 1 ? 'Bet Tracker' : 'Parlay Tracker');
+        btn.textContent = `#${idx + 1} ${baseTitle} (${slip.legs.length})`;
+        btn.onclick = () => switchActiveSlip(slip.slipId);
+        container.appendChild(btn);
+      });
+
+      const active = getActiveSlip();
+      if (deleteBtn) {
+        if (savedSlips.length > 1 && !active.isDefault) {
+          deleteBtn.classList.remove('hidden');
+        } else {
+          deleteBtn.classList.add('hidden');
+        }
+      }
+    }
+
+    function switchActiveSlip(slipId) {
+      activeSlipId = slipId;
+      currentFilter = 'ALL';
+      demoActive = false;
+      saveAllSlipsState();
+      refreshSmartPollingState(true);
+      renderSlipSwitcher();
+      updateHeaderAndFinancials();
+      renderFilterTabs();
+      updateSummaryBanner();
+      renderCards();
+      syncEspnScores(false);
+    }
+
+    function deleteCurrentSlip() {
+      if (savedSlips.length <= 1) return;
+      savedSlips = savedSlips.filter(s => s.slipId !== activeSlipId);
+      activeSlipId = savedSlips[0].slipId;
+      saveAllSlipsState();
+      switchActiveSlip(activeSlipId);
+      showToast('Deleted saved slip');
+    }
+
+    function toggleToolsDrawer() {
+      const drawer = document.getElementById('tools-drawer');
+      const btn = document.getElementById('tools-toggle-btn');
+      if (!drawer || !btn) return;
+      const isHidden = drawer.classList.contains('hidden');
+      drawer.classList.toggle('hidden', !isHidden);
+      btn.setAttribute('aria-expanded', isHidden ? 'true' : 'false');
+      if (isHidden) {
+        btn.classList.remove('bg-slate-800/90', 'border-slate-700', 'text-slate-200');
+        btn.classList.add('bg-amber-500/20', 'border-amber-400/50', 'text-amber-300');
+      } else {
+        btn.classList.add('bg-slate-800/90', 'border-slate-700', 'text-slate-200');
+        btn.classList.remove('bg-amber-500/20', 'border-amber-400/50', 'text-amber-300');
+      }
+    }
+
+    function updateHeaderAndFinancials() {
+      const slip = getActiveSlip();
+      const legCount = slip.legs.length;
+
+      document.getElementById('header-leg-badge').textContent = legCount;
+      document.getElementById('header-slip-title').textContent = 'Jabroni Parlay Tracker';
+      const subEl = document.getElementById('header-slip-subtitle');
+      if (subEl) {
+        subEl.textContent = `${slip.sportsbook || 'Sportsbook'} • ${legCount} Legs • Smart ESPN Sync`;
+      }
+      document.getElementById('progress-title').textContent = 'Progress';
+
+      document.getElementById('stat-wager').textContent = slip.wager || '$10.00';
+      document.getElementById('stat-odds').textContent = slip.totalOdds || '--';
+      document.getElementById('stat-towin').textContent = slip.toWin || '--';
+      document.getElementById('stat-pays').textContent = slip.pays || '--';
+    }
+
+    // Smart Polling Policy Engine
+    function computeSmartPollingPolicy() {
+      const legs = getActiveSlip().legs;
+      if (!autoSyncEnabled) {
+        return {
+          mode: 'PAUSED',
+          intervalSec: 0,
+          pillText: 'AUTO-SYNC OFF',
+          pillClass: 'bg-slate-800 text-slate-400 border-slate-700',
+          dotClass: 'bg-slate-500',
+          desc: 'Smart Refresh: Paused — tap Auto: ON or Refresh to check ESPN scores.'
+        };
+      }
+
+      const allFinal = legs.length > 0 && legs.every(l => l.gameState === 'FINAL' || l.manualOverride === 'WON' || l.manualOverride === 'LOST');
+      if (allFinal) {
+        return {
+          mode: 'COMPLETED',
+          intervalSec: 0,
+          pillText: 'ALL GAMES FINAL (OFF)',
+          pillClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-400/30',
+          dotClass: 'bg-emerald-400',
+          desc: `Smart Sync: All ${legs.length} games final — automatic polling stopped to save battery.`
+        };
+      }
+
+      const anyLive = legs.some(l => l.gameState === 'LIVE');
+      if (anyLive) {
+        return {
+          mode: 'LIVE',
+          intervalSec: 30,
+          pillText: 'LIVE MODE (30S)',
+          pillClass: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40',
+          dotClass: 'bg-emerald-400 animate-ping',
+          desc: 'Smart Sync: LIVE — updating scores from ESPN every 30 seconds.'
+        };
+      }
+
+      const nowMs = Date.now();
+      const fifteenMinMs = 15 * 60 * 1000;
+      const fourHoursMs = 4 * 60 * 60 * 1000;
+
+      const nearKickoff = legs.some(l => {
+        if (l.gameState !== 'PRE' || !l.kickoffIso) return false;
+        const kickoffMs = Date.parse(l.kickoffIso);
+        if (isNaN(kickoffMs)) return false;
+        return nowMs >= (kickoffMs - fifteenMinMs) && nowMs <= (kickoffMs + fourHoursMs);
+      });
+
+      if (nearKickoff) {
+        return {
+          mode: 'WATCH',
+          intervalSec: 60,
+          pillText: 'KICKOFF WATCH (60S)',
+          pillClass: 'bg-amber-500/20 text-amber-300 border-amber-400/40',
+          dotClass: 'bg-amber-400 animate-pulse',
+          desc: 'Smart Sync: Kickoff window active — checking every 60s until games go live.'
+        };
+      }
+
+      return {
+        mode: 'STANDBY',
+        intervalSec: 600,
+        pillText: 'STANDBY (10M)',
+        pillClass: 'bg-sky-500/15 text-sky-300 border-sky-400/30',
+        dotClass: 'bg-sky-400',
+        desc: 'Smart Sync: Standby — switches to 30s automatically at kickoff to save battery.'
+      };
+    }
+
+    function refreshSmartPollingState(resetTimerIfModeChanged = true) {
+      const policy = computeSmartPollingPolicy();
+      const modeChanged = policy.mode !== smartMode;
+      smartMode = policy.mode;
+
+      if (policy.intervalSec === 0) {
+        secondsUntilNextSync = 0;
+      } else if (modeChanged && resetTimerIfModeChanged) {
+        secondsUntilNextSync = policy.intervalSec;
+      } else if (secondsUntilNextSync > policy.intervalSec || secondsUntilNextSync <= 0) {
+        secondsUntilNextSync = policy.intervalSec;
+      }
+
+      updateSmartBannerUI(policy);
+    }
+
+    function updateSmartBannerUI(policy = computeSmartPollingPolicy()) {
+      const dot = document.getElementById('smart-mode-dot');
+      const pill = document.getElementById('smart-mode-pill');
+      const countdownEl = document.getElementById('smart-countdown-badge');
+      const descEl = document.getElementById('smart-mode-desc');
+
+      if (!dot || !pill || !countdownEl || !descEl) return;
+
+      dot.className = `w-2 h-2 rounded-full shrink-0 ${policy.dotClass}`;
+      pill.className = `px-1.5 py-0.5 rounded text-[9px] font-black uppercase tracking-wider border whitespace-nowrap shrink-0 ${policy.pillClass}`;
+      pill.textContent = policy.pillText;
+      descEl.textContent = policy.desc;
+
+      if (document.hidden && policy.intervalSec > 0) {
+        countdownEl.textContent = 'Paused (screen locked / background)';
+      } else if (policy.intervalSec === 0) {
+        countdownEl.textContent = policy.mode === 'COMPLETED' ? 'Polling stopped' : 'Manual only';
+      } else {
+        countdownEl.textContent = `Next check in ${formatDuration(secondsUntilNextSync)}`;
+      }
+    }
+
+    function startSmartTicker() {
+      if (smartTickerInterval) clearInterval(smartTickerInterval);
+      smartTickerInterval = setInterval(() => {
+        if (document.hidden) return;
+        const policy = computeSmartPollingPolicy();
+        if (policy.mode !== smartMode) {
+          refreshSmartPollingState(true);
+          return;
+        }
+        if (policy.intervalSec === 0) {
+          updateSmartBannerUI(policy);
+          return;
+        }
+        secondsUntilNextSync--;
+        if (secondsUntilNextSync <= 0) {
+          secondsUntilNextSync = policy.intervalSec;
+          syncEspnScores(false);
+        }
+        updateSmartBannerUI(policy);
+      }, 1000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        const policy = computeSmartPollingPolicy();
+        updateSmartBannerUI(policy);
+        if (policy.intervalSec > 0 && !demoActive) {
+          syncEspnScores(false);
+        }
+      } else {
+        updateSmartBannerUI();
+      }
+    });
+
+    // Evaluate spread/moneyline cover status & exact margin
+    function evaluateLeg(leg) {
+      if (leg.manualOverride) {
+        return {
+          status: leg.manualOverride,
+          marginLabel: leg.manualOverride === 'WON' ? 'Manual Override: Won' : 'Manual Override: Lost'
+        };
+      }
+
+      const hasScores = leg.awayScore !== '' && leg.homeScore !== '' &&
+        !isNaN(Number(leg.awayScore)) && !isNaN(Number(leg.homeScore));
+
+      if (!hasScores || leg.gameState === 'PRE') {
+        return { status: 'PRE', marginLabel: '' };
+      }
+
+      const awayPts = Number(leg.awayScore);
+      const homePts = Number(leg.homeScore);
+      const pickedIsAway = normalizeTeamText(leg.pickAbbr) === normalizeTeamText(leg.awayAbbr) ||
+        normalizeTeamText(leg.pickTeam) === normalizeTeamText(leg.awayTeam);
+      const pickedPts = pickedIsAway ? awayPts : homePts;
+      const oppPts = pickedIsAway ? homePts : awayPts;
+
+      let coverMargin = 0;
+      if (leg.betType === 'Money Line') {
+        coverMargin = pickedPts - oppPts;
+      } else {
+        coverMargin = (pickedPts + Number(leg.line || 0)) - oppPts;
+      }
+
+      const signedStr = formatSignedMargin(coverMargin);
+      const clockText = leg.clockDetail || (leg.gameState === 'LIVE' ? 'LIVE' : 'FINAL');
+
+      if (leg.gameState === 'LIVE') {
+        if (coverMargin > 0) {
+          return { status: 'LIVE_COVERING', marginLabel: `${clockText} • Covering ${signedStr}` };
+        } else if (coverMargin === 0) {
+          return { status: 'LIVE_TRAILING', marginLabel: `${clockText} • Tied on line (0)` };
+        } else {
+          return { status: 'LIVE_TRAILING', marginLabel: `${clockText} • Trailing ${signedStr}` };
+        }
+      }
+
+      if (coverMargin > 0) {
+        return { status: 'WON', marginLabel: `${clockText} • Covered by ${signedStr}` };
+      } else if (coverMargin === 0) {
+        return { status: 'PUSH', marginLabel: `${clockText} • Push (0)` };
+      } else {
+        return { status: 'LOST', marginLabel: `${clockText} • Missed by ${signedStr}` };
+      }
+    }
+
+    // Background ESPN team matching (handles official ESPN abbreviations like UB, WSH, IU + neutral sites)
+    function competitorMatchesLegSide(competitor, sport, abbrKey, fallbackTeamName, extraAliases = [], lockedEspnId = '') {
+      if (!competitor || !competitor.team) return false;
+      const team = competitor.team;
+      const espnId = team.id !== undefined && team.id !== null ? String(team.id).trim() : '';
+      if (lockedEspnId && espnId && String(lockedEspnId).trim() === espnId) return true;
+
+      const lookup = ESPN_TEAM_ALIASES[`${(sport || '').toLowerCase()}:${(abbrKey || '').toUpperCase()}`];
+      if (lookup && lookup.espnId && espnId && String(lookup.espnId).trim() === espnId) return true;
+
+      const espnAbbr = (team.abbreviation || '').toUpperCase().trim();
+      const espnNames = [
+        team.displayName,
+        team.shortDisplayName,
+        team.location,
+        team.name
+      ]
+        .filter(Boolean)
+        .map(s => normalizeTeamText(s));
+
+      if (lookup) {
+        if (lookup.abbrs.includes(espnAbbr)) return true;
+        if (lookup.names.some(n => espnNames.includes(normalizeTeamText(n)))) return true;
+      }
+
+      const cleanAbbr = (abbrKey || '').toUpperCase().trim();
+      const cleanFallback = normalizeTeamText(fallbackTeamName);
+      if (espnAbbr && cleanAbbr && espnAbbr === cleanAbbr) return true;
+      if (cleanFallback && espnNames.some(n => n === cleanFallback || n.includes(cleanFallback) || cleanFallback.includes(n))) {
+        return true;
+      }
+
+      if (Array.isArray(extraAliases)) {
+        for (const alias of extraAliases) {
+          const normAlias = normalizeTeamText(alias);
+          if (normAlias && (espnAbbr === normAlias || espnNames.includes(normAlias))) return true;
+        }
+      }
+      return false;
+    }
+
+    // Sync live ESPN scores for all sports present in the active parlay
+    async function syncEspnScores(isManualTrigger = false) {
+      if (isFetchingNow) return;
+      isFetchingNow = true;
+
+      const spinIcon = document.getElementById('sync-spin-icon');
+      const lastUpdatedEl = document.getElementById('sync-last-updated');
+      if (spinIcon) spinIcon.classList.add('animate-spin');
+
+      const slip = getActiveSlip();
+      const legs = slip.legs;
+
+      // Determine which sports feeds and specific game dates are needed for the active slip
+      const sportDatesMap = {};
+      legs.forEach(l => {
+        const sp = (l.sport || 'nfl').toLowerCase();
+        if (!sportDatesMap[sp]) sportDatesMap[sp] = new Set();
+        if (l.kickoffIso) {
+          const isoMatch = String(l.kickoffIso).match(/^(\d{4})-(\d{2})-(\d{2})/);
+          if (isoMatch) {
+            sportDatesMap[sp].add(`${isoMatch[1]}${isoMatch[2]}${isoMatch[3]}`);
+          }
+        }
+      });
+
+      const endpointsToFetch = [];
+      const addedUrls = new Set();
+      Object.keys(sportDatesMap).forEach(sp => {
+        const baseUrls = ESPN_SPORT_ENDPOINTS[sp] || ESPN_SPORT_ENDPOINTS.nfl;
+        baseUrls.forEach(url => {
+          if (!addedUrls.has(url)) {
+            addedUrls.add(url);
+            endpointsToFetch.push({ sport: sp, url });
+          }
+          sportDatesMap[sp].forEach(dateStr => {
+            const sep = url.includes('?') ? '&' : '?';
+            const datedUrl = `${url}${sep}dates=${dateStr}`;
+            if (!addedUrls.has(datedUrl)) {
+              addedUrls.add(datedUrl);
+              endpointsToFetch.push({ sport: sp, url: datedUrl });
+            }
+          });
+        });
+      });
+
+      const seenEventKeys = new Set();
+      const fetchedEvents = [];
+      let successfulFeeds = 0;
+
+      await Promise.allSettled(
+        endpointsToFetch.map(async (ep) => {
+          try {
+            const resp = await fetch(ep.url, { cache: 'no-store' });
+            if (!resp.ok) return;
+            const data = await resp.json();
+            if (data && Array.isArray(data.events)) {
+              successfulFeeds++;
+              data.events.forEach(ev => {
+                const evKey = `${ep.sport}:${ev.id || Math.random()}`;
+                if (!seenEventKeys.has(evKey)) {
+                  seenEventKeys.add(evKey);
+                  fetchedEvents.push({ sport: ep.sport, event: ev });
+                }
+              });
+            }
+          } catch (err) {
+            // Handled cleanly if sandbox blocks external requests
+          }
+        })
+      );
+
+      let matchedGames = 0;
+      let activeOrFinalUpdated = 0;
+
+      if (fetchedEvents.length > 0) {
+        legs.forEach((leg) => {
+          if (leg.manualEdited || leg.manualOverride || demoActive) return;
+
+          const legSport = (leg.sport || 'nfl').toLowerCase();
+          let matchedCompObj = null;
+          let matchedAwayComp = null;
+          let matchedHomeComp = null;
+
+          for (const { sport, event } of fetchedEvents) {
+            if (sport !== legSport) continue;
+            const comp = event.competitions && event.competitions[0];
+            if (!comp || !Array.isArray(comp.competitors) || comp.competitors.length < 2) continue;
+
+            const c0 = comp.competitors[0];
+            const c1 = comp.competitors[1];
+
+            if (
+              competitorMatchesLegSide(c0, legSport, leg.awayAbbr, leg.awayTeam, leg.awayAliases, leg.awayEspnId) &&
+              competitorMatchesLegSide(c1, legSport, leg.homeAbbr, leg.homeTeam, leg.homeAliases, leg.homeEspnId)
+            ) {
+              matchedCompObj = comp;
+              matchedAwayComp = c0;
+              matchedHomeComp = c1;
+              break;
+            }
+            if (
+              competitorMatchesLegSide(c1, legSport, leg.awayAbbr, leg.awayTeam, leg.awayAliases, leg.awayEspnId) &&
+              competitorMatchesLegSide(c0, legSport, leg.homeAbbr, leg.homeTeam, leg.homeAliases, leg.homeEspnId)
+            ) {
+              matchedCompObj = comp;
+              matchedAwayComp = c1;
+              matchedHomeComp = c0;
+              break;
+            }
+          }
+
+          if (matchedCompObj && matchedAwayComp && matchedHomeComp) {
+            matchedGames++;
+            if (matchedAwayComp.team && matchedAwayComp.team.id) {
+              leg.awayEspnId = String(matchedAwayComp.team.id).trim();
+            }
+            if (matchedHomeComp.team && matchedHomeComp.team.id) {
+              leg.homeEspnId = String(matchedHomeComp.team.id).trim();
+            }
+            const statusType = matchedCompObj.status && matchedCompObj.status.type ? matchedCompObj.status.type : {};
+            const state = statusType.state || 'pre';
+            const shortDetail = statusType.shortDetail || '';
+
+            if (state === 'in' || state === 'post') {
+              activeOrFinalUpdated++;
+              leg.gameState = state === 'in' ? 'LIVE' : 'FINAL';
+              leg.awayScore = matchedAwayComp.score !== undefined ? String(matchedAwayComp.score) : '0';
+              leg.homeScore = matchedHomeComp.score !== undefined ? String(matchedHomeComp.score) : '0';
+              leg.clockDetail = shortDetail;
+              leg.source = 'ESPN';
+            } else {
+              leg.gameState = 'PRE';
+              leg.clockDetail = '';
+              leg.source = 'SCHEDULED';
+            }
+          }
+        });
+      }
+
+      if (spinIcon) spinIcon.classList.remove('animate-spin');
+      isFetchingNow = false;
+
+      const nowStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
+      if (successfulFeeds > 0) {
+        lastUpdatedEl.textContent = `Last ESPN sync: ${nowStr} • ${matchedGames}/${legs.length} matchups found (${activeOrFinalUpdated} live/final)`;
+        if (isManualTrigger) {
+          showToast(activeOrFinalUpdated > 0 ? `Synced ${activeOrFinalUpdated} live/final scores from ESPN!` : `ESPN connected • ${matchedGames} upcoming games scheduled`);
+        }
+      } else {
+        lastUpdatedEl.textContent = `Preview sandbox blocked external ESPN feed (${nowStr}) • Works live when opened in Chrome/Safari or Google Sites`;
+        if (isManualTrigger) {
+          showToast('External feed blocked in preview — tap Demo Live Sim or enter scores');
+        }
+      }
+
+      saveAllSlipsState();
+      refreshSmartPollingState(true);
+      renderFilterTabs();
+      updateSummaryBanner();
+      renderCards();
+    }
+
+    function toggleAutoSync() {
+      autoSyncEnabled = !autoSyncEnabled;
+      const btn = document.getElementById('auto-sync-toggle');
+      if (autoSyncEnabled) {
+        btn.className = 'w-full flex-1 px-1.5 py-1 rounded-lg text-[9px] font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 transition active:scale-95 flex items-center justify-center whitespace-nowrap';
+        btn.textContent = 'Auto: ON';
+        refreshSmartPollingState(true);
+        syncEspnScores(true);
+      } else {
+        btn.className = 'w-full flex-1 px-1.5 py-1 rounded-lg text-[9px] font-bold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 transition active:scale-95 flex items-center justify-center whitespace-nowrap';
+        btn.textContent = 'Auto: OFF';
+        refreshSmartPollingState(true);
+      }
+    }
+
+    function toggleDemoSimulation() {
+      const slip = getActiveSlip();
+      const btn = document.getElementById('demo-sim-btn');
+
+      if (!demoActive) {
+        demoActive = true;
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500 text-slate-950 border border-amber-400 transition active:scale-95';
+        btn.textContent = 'Exit Demo Sim';
+
+        slip.legs.forEach((leg, idx) => {
+          leg.manualEdited = false;
+          leg.manualOverride = null;
+          if (idx === 0) {
+            leg.awayScore = '24'; leg.homeScore = '14'; leg.gameState = 'FINAL'; leg.clockDetail = 'FINAL';
+          } else if (idx === 1) {
+            leg.awayScore = '27'; leg.homeScore = '17'; leg.gameState = 'LIVE'; leg.clockDetail = 'Q4 04:18';
+          } else if (idx === 2) {
+            leg.awayScore = '17'; leg.homeScore = '14'; leg.gameState = 'LIVE'; leg.clockDetail = 'Q3 07:40';
+          } else {
+            leg.awayScore = ''; leg.homeScore = ''; leg.gameState = 'PRE'; leg.clockDetail = '';
+          }
+        });
+
+        showToast('Demo Live Sim active — Smart Polling switched to 30s LIVE MODE!');
+      } else {
+        demoActive = false;
+        btn.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 transition active:scale-95';
+        btn.textContent = 'Demo Live Sim';
+        slip.legs.forEach(leg => {
+          leg.awayScore = '';
+          leg.homeScore = '';
+          leg.gameState = 'PRE';
+          leg.clockDetail = '';
+          leg.manualEdited = false;
+          leg.manualOverride = null;
+        });
+        syncEspnScores(false);
+        showToast('Exited Demo Sim • Restored schedule');
+      }
+
+      saveAllSlipsState();
+      refreshSmartPollingState(true);
+      renderFilterTabs();
+      updateSummaryBanner();
+      renderCards();
+    }
+
+    // Dynamic Day & Status Filter Pills
+    function renderFilterTabs() {
+      const container = document.getElementById('filter-tabs-container');
+      if (!container) return;
+      const legs = getActiveSlip().legs;
+
+      const dayOrder = ['THU', 'FRI', 'SAT', 'SUN', 'MON', 'TUE', 'WED'];
+      const dayCounts = {};
+      legs.forEach(l => {
+        const d = (l.day || 'SUN').toUpperCase();
+        dayCounts[d] = (dayCounts[d] || 0) + 1;
+      });
+
+      const activeDays = dayOrder.filter(d => dayCounts[d] > 0);
+      Object.keys(dayCounts).forEach(d => {
+        if (!activeDays.includes(d)) activeDays.push(d);
+      });
+
+      const liveCount = legs.filter(l => l.gameState === 'LIVE').length;
+      const decidedCount = legs.filter(l => {
+        const st = evaluateLeg(l).status;
+        return st === 'WON' || st === 'LOST' || st === 'PUSH';
+      }).length;
+
+      const tabs = [
+        { key: 'ALL', label: `All (${legs.length})` },
+        ...activeDays.map(d => ({ key: d, label: `${d.charAt(0) + d.slice(1).toLowerCase()} (${dayCounts[d]})` })),
+        { key: 'LIVE', label: `Live (${liveCount})` },
+        { key: 'DECIDED', label: `Won/Lost (${decidedCount})` }
+      ];
+
+      container.innerHTML = '';
+      tabs.forEach(t => {
+        const btn = document.createElement('button');
+        const active = currentFilter === t.key;
+        btn.className = active
+          ? 'px-2.5 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap bg-amber-500 text-slate-950 shadow'
+          : 'px-2.5 py-1.5 rounded-xl text-xs font-semibold transition whitespace-nowrap bg-slate-800/90 text-slate-300 hover:bg-slate-700 border border-slate-700/70';
+        btn.textContent = t.label;
+        btn.onclick = () => {
+          currentFilter = t.key;
+          renderFilterTabs();
+          renderCards();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function updateSummaryBanner() {
+      const legs = getActiveSlip().legs;
+      const totalLegs = legs.length;
+      let wonCount = 0;
+      let coveringCount = 0;
+      let trailingCount = 0;
+      let lostCount = 0;
+      let pushCount = 0;
+      let preCount = 0;
+
+      const segmentsContainer = document.getElementById('progress-segments');
+      segmentsContainer.innerHTML = '';
+
+      const orderedLegs = [...legs].sort((a, b) => {
+        const diff = getLegKickoffSortMs(a) - getLegKickoffSortMs(b);
+        return diff !== 0 ? diff : (a.id || 0) - (b.id || 0);
+      });
+
+      orderedLegs.forEach((leg) => {
+        const evalRes = evaluateLeg(leg);
+        const seg = document.createElement('div');
+        seg.className = 'flex-1 h-full rounded-full transition-all duration-300 ';
+
+        if (evalRes.status === 'WON') {
+          wonCount++;
+          seg.className += 'bg-emerald-500';
+        } else if (evalRes.status === 'LIVE_COVERING') {
+          coveringCount++;
+          seg.className += 'bg-teal-400 animate-pulse';
+        } else if (evalRes.status === 'LIVE_TRAILING') {
+          trailingCount++;
+          seg.className += 'bg-amber-400 animate-pulse';
+        } else if (evalRes.status === 'LOST') {
+          lostCount++;
+          seg.className += 'bg-rose-500';
+        } else if (evalRes.status === 'PUSH') {
+          pushCount++;
+          seg.className += 'bg-slate-400';
+        } else {
+          preCount++;
+          seg.className += 'bg-slate-800';
+        }
+        segmentsContainer.appendChild(seg);
+      });
+
+      document.getElementById('progress-legend').textContent =
+        `${wonCount} Won • ${coveringCount} Covering • ${preCount + trailingCount} Active/Pre • ${lostCount} Lost`;
+
+      const banner = document.getElementById('parlay-banner');
+      const dot = document.getElementById('banner-dot');
+      const statusPill = document.getElementById('status-pill');
+      const title = document.getElementById('banner-title');
+      const subtitle = document.getElementById('banner-subtitle');
+      const badge = document.getElementById('banner-badge');
+
+      if (lostCount > 0) {
+        banner.className = 'rounded-xl px-3.5 py-3 mb-3.5 border flex items-center justify-between gap-2.5 transition-all duration-300 bg-rose-500/15 border-rose-500/40';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0';
+        statusPill.className = 'px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-500 text-white';
+        statusPill.textContent = 'BUSTED';
+        title.className = 'text-sm sm:text-base font-black tracking-wide uppercase text-rose-400 truncate';
+        title.textContent = `${lostCount} LEG${lostCount > 1 ? 'S' : ''} LOST`;
+        subtitle.textContent = `${wonCount} won • ${totalLegs - wonCount - lostCount - pushCount} remaining`;
+        badge.innerHTML = `<span class="inline-block px-2.5 py-1 rounded-lg bg-rose-950/90 border border-rose-500/40 text-xs font-extrabold text-rose-300">${wonCount} / ${totalLegs}</span>`;
+      } else if (totalLegs > 0 && (wonCount + pushCount) === totalLegs && wonCount > 0) {
+        banner.className = 'rounded-xl px-3.5 py-3 mb-3.5 border flex items-center justify-between gap-2.5 transition-all duration-300 bg-emerald-500/20 border-emerald-400/50 shadow-lg shadow-emerald-950/50';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0';
+        statusPill.className = 'px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-emerald-400 text-slate-950';
+        statusPill.textContent = 'WINNER';
+        title.className = 'text-sm sm:text-base font-black tracking-wide uppercase text-emerald-300 truncate';
+        title.textContent = `ALL ${totalLegs} HIT! ${getActiveSlip().pays || ''}`;
+        subtitle.textContent = `Cashed ${getActiveSlip().totalOdds || ''} ${totalLegs}-leg parlay!`;
+        badge.innerHTML = `<span class="inline-block px-2.5 py-1 rounded-lg bg-emerald-950/90 border border-emerald-400/50 text-xs font-black text-emerald-300">${totalLegs} / ${totalLegs}</span>`;
+      } else {
+        banner.className = 'rounded-xl px-3.5 py-3 mb-3.5 border flex items-center justify-between gap-2.5 transition-all duration-300 bg-amber-500/10 border-amber-500/30';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0';
+        statusPill.className = 'px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-400 text-slate-950';
+        statusPill.textContent = 'ALIVE';
+        title.className = 'text-sm sm:text-base font-black tracking-wide uppercase text-amber-300 truncate';
+        title.textContent = coveringCount > 0
+          ? `${wonCount}/${totalLegs} WON • ${coveringCount} COVERING`
+          : `${wonCount} / ${totalLegs} LEGS WON`;
+        subtitle.textContent = (coveringCount + trailingCount) > 0
+          ? `${coveringCount} covering live • ${trailingCount} trailing live • ${preCount} upcoming`
+          : `${preCount} games upcoming • Smart battery sync active`;
+        badge.innerHTML = `<span class="inline-block px-2.5 py-1 rounded-lg bg-slate-900/90 border border-amber-500/30 text-xs font-extrabold text-amber-400">${wonCount} / ${totalLegs}</span>`;
+      }
+    }
+
+    function getLegKickoffSortMs(leg) {
+      if (leg.kickoffIso) {
+        const parsed = Date.parse(leg.kickoffIso);
+        if (!Number.isNaN(parsed)) return parsed;
+      }
+      const dayOrder = { THU: 0, FRI: 1, SAT: 2, SUN: 3, MON: 4, TUE: 5, WED: 6 };
+      const dRank = dayOrder[(leg.day || '').toUpperCase()] ?? 7;
+      let mins = 0;
+      const tMatch = String(leg.time || '').match(/(\d{1,2}):(\d{2})\s*(AM|PM)?/i);
+      if (tMatch) {
+        let h = parseInt(tMatch[1], 10);
+        const m = parseInt(tMatch[2], 10);
+        const ap = (tMatch[3] || '').toUpperCase();
+        if (ap === 'PM' && h < 12) h += 12;
+        if (ap === 'AM' && h === 12) h = 0;
+        mins = h * 60 + m;
+      }
+      return dRank * 1440 + mins;
+    }
+
+    const expandedLegIds = new Set();
+
+    function toggleLegExpanded(legId) {
+      if (expandedLegIds.has(legId)) {
+        expandedLegIds.delete(legId);
+      } else {
+        expandedLegIds.add(legId);
+      }
+      renderCards();
+    }
+
+    function renderCards() {
+      const container = document.getElementById('legs-container');
+      container.innerHTML = '';
+      const legs = getActiveSlip().legs;
+
+      let filtered = legs;
+      if (currentFilter === 'LIVE') {
+        filtered = legs.filter(l => l.gameState === 'LIVE');
+      } else if (currentFilter === 'DECIDED') {
+        filtered = legs.filter(l => {
+          const st = evaluateLeg(l).status;
+          return st === 'WON' || st === 'LOST' || st === 'PUSH';
+        });
+      } else if (currentFilter !== 'ALL') {
+        filtered = legs.filter(l => (l.day || '').toUpperCase() === currentFilter);
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl border border-cardBorder bg-cardDark/90 p-7 text-center">
+            <p class="text-sm font-bold text-slate-300">No games in this filter right now.</p>
+            <p class="text-xs text-slate-400 mt-1">Tap <button onclick="currentFilter='ALL';renderFilterTabs();renderCards();" class="text-amber-400 underline font-semibold">All (${legs.length})</button> to view the full slip.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const sorted = [...filtered].sort((a, b) => {
+        const diff = getLegKickoffSortMs(a) - getLegKickoffSortMs(b);
+        return diff !== 0 ? diff : (a.id || 0) - (b.id || 0);
+      });
+
+      sorted.forEach((leg, displayIdx) => {
+        const evalRes = evaluateLeg(leg);
+
+        let cardBorderClass = 'border-cardBorder bg-cardDark';
+        let badgeHtml = '';
+        let marginBadgeClass = 'text-slate-300 bg-slate-800/90 border-slate-700';
+
+        if (evalRes.status === 'WON') {
+          cardBorderClass = 'border-emerald-500/50 bg-gradient-to-r from-emerald-950/40 to-cardDark';
+          marginBadgeClass = 'text-emerald-300 bg-emerald-950/80 border-emerald-500/30';
+          badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black tracking-wide uppercase">WON ✓</span>`;
+        } else if (evalRes.status === 'LIVE_COVERING') {
+          cardBorderClass = 'border-teal-400/50 bg-gradient-to-r from-teal-950/35 to-cardDark';
+          marginBadgeClass = 'text-teal-300 bg-teal-950/80 border-teal-400/35';
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-500/20 border border-teal-400/40 text-teal-300 text-[11px] font-black tracking-wide uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-teal-300 animate-ping"></span>
+            COVERING
+          </span>`;
+        } else if (evalRes.status === 'LIVE_TRAILING') {
+          cardBorderClass = 'border-amber-500/45 bg-gradient-to-r from-amber-950/25 to-cardDark';
+          marginBadgeClass = 'text-amber-300 bg-amber-950/75 border-amber-500/35';
+          badgeHtml = `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-400/35 text-amber-300 text-[11px] font-black tracking-wide uppercase">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
+            TRAILING
+          </span>`;
+        } else if (evalRes.status === 'LOST') {
+          cardBorderClass = 'border-rose-500/50 bg-gradient-to-r from-rose-950/40 to-cardDark';
+          marginBadgeClass = 'text-rose-300 bg-rose-950/80 border-rose-500/30';
+          badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[11px] font-black tracking-wide uppercase">LOST ✗</span>`;
+        } else if (evalRes.status === 'PUSH') {
+          cardBorderClass = 'border-slate-500/50 bg-slate-900/80';
+          badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-700/50 border border-slate-500/40 text-slate-300 text-[11px] font-black tracking-wide uppercase">PUSH</span>`;
+        } else {
+          badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-800/90 border border-slate-700 text-slate-300 text-[11px] font-bold tracking-wide uppercase">PRE</span>`;
+        }
+
+        let dayPillClass = 'bg-slate-800 text-slate-300 border-slate-700';
+        const dUp = (leg.day || '').toUpperCase();
+        if (dUp === 'SAT') dayPillClass = 'bg-indigo-500/15 text-indigo-300 border-indigo-400/30';
+        if (dUp === 'SUN') dayPillClass = 'bg-sky-500/15 text-sky-300 border-sky-400/30';
+        if (dUp === 'MON') dayPillClass = 'bg-purple-500/15 text-purple-300 border-purple-400/30';
+
+        const pickWithLine = leg.betType === 'Spread'
+          ? `${leg.pickTeam} ${formatSpread(leg.line)}`
+          : leg.pickTeam;
+
+        const awayPicked = normalizeTeamText(leg.pickAbbr) === normalizeTeamText(leg.awayAbbr) ||
+          normalizeTeamText(leg.pickTeam) === normalizeTeamText(leg.awayTeam);
+        const homePicked = !awayPicked;
+
+        const isExpanded = expandedLegIds.has(leg.id);
+        const awayVal = leg.awayScore !== '' ? leg.awayScore : '--';
+        const homeVal = leg.homeScore !== '' ? leg.homeScore : '--';
+
+        const card = document.createElement('div');
+        card.className = `rounded-xl border ${cardBorderClass} px-3 py-2 shadow-md transition-all duration-200 cursor-pointer`;
+        card.onclick = () => toggleLegExpanded(leg.id);
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="text-[11px] font-extrabold text-slate-400 shrink-0">#${leg.id || displayIdx + 1}</span>
+              <span class="text-sm font-extrabold text-white tracking-tight truncate">${pickWithLine}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-bold text-amber-400 shrink-0">${leg.betType}</span>
+              <span class="text-[11px] font-bold text-slate-400 shrink-0">${leg.odds || ''}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${badgeHtml}
+              <svg class="w-3.5 h-3.5 text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 mt-1.5 text-[11px]">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${dayPillClass} shrink-0">${dUp} ${leg.time || ''}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] font-extrabold text-slate-400 uppercase shrink-0">${leg.sport || 'NFL'}</span>
+              ${evalRes.marginLabel ? `<span class="px-1.5 py-0.5 rounded border text-[10px] font-bold ${marginBadgeClass} truncate">${evalRes.marginLabel}</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1 font-extrabold text-xs shrink-0">
+              <span class="${awayPicked ? 'text-amber-400' : 'text-slate-300'}">${leg.awayAbbr}</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-white">${awayVal}</span>
+              <span class="text-slate-500 text-[10px]">@</span>
+              <span class="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800 text-white">${homeVal}</span>
+              <span class="${homePicked ? 'text-amber-400' : 'text-slate-300'}">${leg.homeAbbr}</span>
+            </div>
+          </div>
+
+          ${isExpanded ? `
+            <div onclick="event.stopPropagation()" class="mt-2.5 pt-2.5 border-t border-slate-800/80 space-y-2 cursor-default">
+              <div class="flex items-center justify-between gap-2 text-[11px]">
+                <span class="font-semibold text-slate-300 truncate">${leg.awayTeam} @ ${leg.homeTeam}</span>
+                <span class="text-slate-400 shrink-0">${leg.clockDetail || (leg.gameState === 'PRE' ? 'Pre-Game' : leg.gameState)}</span>
+              </div>
+
+              <div class="rounded-xl bg-slate-950/85 border border-slate-800/90 p-2.5 flex flex-col gap-2.5">
+                <div class="grid grid-cols-2 gap-2 items-center">
+                  <!-- Away Side -->
+                  <div class="flex flex-col gap-1.5 min-w-0">
+                    <div class="flex items-center justify-between gap-1">
+                      <div class="flex items-center gap-1 min-w-0">
+                        <span class="text-sm font-black truncate ${awayPicked ? 'text-amber-400' : 'text-slate-200'}">${leg.awayAbbr}</span>
+                        ${awayPicked ? '<span class="text-[9px] font-black px-1 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">PICK</span>' : ''}
+                      </div>
+                      <span class="text-[10px] text-slate-400 shrink-0">Away</span>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button onclick="stepScore(${leg.id}, 'away', -1)" class="w-7 h-8 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-bold text-xs active:scale-95 shrink-0">-</button>
+                      <input type="number" min="0" max="299" placeholder="--" value="${leg.awayScore}"
+                        aria-label="${leg.awayTeam} Score"
+                        oninput="updateScore(${leg.id}, 'away', this.value)"
+                        class="flex-1 min-w-0 h-8 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-center font-black text-sm text-white placeholder-slate-500" />
+                      <button onclick="stepScore(${leg.id}, 'away', 1)" class="w-7 h-8 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-bold text-xs active:scale-95 shrink-0">+</button>
+                    </div>
+                  </div>
+
+                  <!-- Home Side -->
+                  <div class="flex flex-col gap-1.5 min-w-0">
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-[10px] text-slate-400 shrink-0">Home</span>
+                      <div class="flex items-center gap-1 min-w-0">
+                        ${homePicked ? '<span class="text-[9px] font-black px-1 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-400/30 shrink-0">PICK</span>' : ''}
+                        <span class="text-sm font-black truncate ${homePicked ? 'text-amber-400' : 'text-slate-200'}">${leg.homeAbbr}</span>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-1">
+                      <button onclick="stepScore(${leg.id}, 'home', -1)" class="w-7 h-8 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-bold text-xs active:scale-95 shrink-0">-</button>
+                      <input type="number" min="0" max="299" placeholder="--" value="${leg.homeScore}"
+                        aria-label="${leg.homeTeam} Score"
+                        oninput="updateScore(${leg.id}, 'home', this.value)"
+                        class="flex-1 min-w-0 h-8 rounded-lg bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none text-center font-black text-sm text-white placeholder-slate-500" />
+                      <button onclick="stepScore(${leg.id}, 'home', 1)" class="w-7 h-8 rounded-md bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-bold text-xs active:scale-95 shrink-0">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between gap-1.5 pt-2 border-t border-slate-800/80">
+                  <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+                    <button onclick="setGameState(${leg.id}, 'PRE')" class="px-2 py-1 rounded-md text-[10px] font-bold transition ${leg.gameState === 'PRE' && !leg.manualOverride ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'}">
+                      Pre
+                    </button>
+                    <button onclick="setGameState(${leg.id}, 'LIVE')" class="px-2 py-1 rounded-md text-[10px] font-bold transition ${leg.gameState === 'LIVE' && !leg.manualOverride ? 'bg-amber-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}">
+                      Live
+                    </button>
+                    <button onclick="setGameState(${leg.id}, 'FINAL')" class="px-2 py-1 rounded-md text-[10px] font-bold transition ${leg.gameState === 'FINAL' && !leg.manualOverride ? 'bg-sky-500 text-slate-950' : 'text-slate-400 hover:text-slate-200'}">
+                      Final
+                    </button>
+                  </div>
+
+                  <div class="inline-flex rounded-lg bg-slate-900 p-0.5 border border-slate-800">
+                    <button onclick="setManualOverride(${leg.id}, 'WON')" title="Force Won" class="px-2 py-1 rounded-md text-[10px] font-bold transition ${leg.manualOverride === 'WON' ? 'bg-emerald-500 text-slate-950' : 'text-emerald-400/85 hover:bg-emerald-500/15'}">
+                      W
+                    </button>
+                    <button onclick="setManualOverride(${leg.id}, 'LOST')" title="Force Lost" class="px-2 py-1 rounded-md text-[10px] font-bold transition ${leg.manualOverride === 'LOST' ? 'bg-rose-500 text-white' : 'text-rose-400/85 hover:bg-rose-500/15'}">
+                      L
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function stepScore(id, side, delta) {
+      const leg = getActiveSlip().legs.find(l => l.id === id);
+      if (!leg) return;
+      const currentVal = side === 'away' ? leg.awayScore : leg.homeScore;
+      const numeric = currentVal === '' ? 0 : Math.max(0, Number(currentVal) + delta);
+      updateScore(id, side, String(numeric));
+    }
+
+    function updateScore(id, side, val) {
+      const leg = getActiveSlip().legs.find(l => l.id === id);
+      if (!leg) return;
+      leg.manualEdited = true;
+      leg.manualOverride = null;
+      leg.source = 'MANUAL';
+
+      if (side === 'away') leg.awayScore = val;
+      if (side === 'home') leg.homeScore = val;
+
+      if (leg.awayScore !== '' || leg.homeScore !== '') {
+        if (leg.gameState === 'PRE') leg.gameState = 'LIVE';
+      } else {
+        leg.gameState = 'PRE';
+      }
+
+      saveAllSlipsState();
+      refreshSmartPollingState(true);
+      renderFilterTabs();
+      updateSummaryBanner();
+      renderCards();
+
+      const selector = `input[oninput="updateScore(${id}, '${side}', this.value)"]`;
+      const inputEl = document.querySelector(selector);
+      if (inputEl && document.activeElement === inputEl) {
+        const len = inputEl.value.length;
+        inputEl.setSelectionRange(len, len);
+      }
+    }
+
+    function setGameState(id, state) {
+      const leg = getActiveSlip().legs.find(l => l.id === id);
+      if (!leg) return;
+      leg.manualEdited = true;
+      leg.manualOverride = null;
+      leg.gameState = state;
+      leg.source = 'MANUAL';
+
+      if ((state === 'LIVE' || state === 'FINAL') && leg.awayScore === '' && leg.homeScore === '') {
+        leg.awayScore = '0';
+        leg.homeScore = '0';
+      }
+      saveAllSlipsState();
+      refreshSmartPollingState(true);
+      renderFilterTabs();
+      updateSummaryBanner();
+      renderCards();
+    }
+
+    function setManualOverride(id, status) {
+      const leg = getActiveSlip().legs.find(l => l.id === id);
+      if (!leg) return;
+      leg.manualOverride = leg.manualOverride === status ? null : status;
+      leg.manualEdited = Boolean(leg.manualOverride);
+      saveAllSlipsState();
+      refreshSmartPollingState(true);
+      renderFilterTabs();
+      updateSummaryBanner();
+      renderCards();
+    }
+
+    function toggleScreenshotMode() {
+      screenshotMode = !screenshotMode;
+      const btn = document.getElementById('screenshot-toggle');
+      const label = document.getElementById('screenshot-label');
+      const resetBtn = document.getElementById('reset-btn');
+      const primaryActionsBar = document.getElementById('primary-actions-bar');
+      const syncExtraControls = document.getElementById('sync-extra-controls');
+      const legsContainer = document.getElementById('legs-container');
+
+      if (screenshotMode) {
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-amber-500 text-slate-950 border border-amber-400 text-[11px] font-bold flex items-center justify-center gap-1 transition active:scale-95 shrink-0';
+        label.textContent = 'Full View';
+        if (resetBtn) resetBtn.classList.add('hidden');
+        if (primaryActionsBar) primaryActionsBar.classList.add('hidden');
+        if (syncExtraControls) syncExtraControls.classList.add('hidden');
+        if (legsContainer) legsContainer.className = 'space-y-1.5';
+      } else {
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-semibold text-slate-200 flex items-center justify-center gap-1 transition active:scale-95 shrink-0';
+        label.textContent = 'Compact View';
+        if (resetBtn) resetBtn.classList.remove('hidden');
+        if (primaryActionsBar) primaryActionsBar.classList.remove('hidden');
+        if (syncExtraControls) syncExtraControls.classList.remove('hidden');
+        if (legsContainer) legsContainer.className = 'space-y-3';
+      }
+      renderCards();
+    }
+
+    function resetCurrentSlip() {
+      demoActive = false;
+      const demoBtn = document.getElementById('demo-sim-btn');
+      if (demoBtn) {
+        demoBtn.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 transition active:scale-95';
+        demoBtn.textContent = 'Demo Live Sim';
+      }
+      const slip = getActiveSlip();
+      slip.legs.forEach(leg => {
+        leg.awayScore = '';
+        leg.homeScore = '';
+        leg.gameState = 'PRE';
+        leg.clockDetail = '';
+        leg.manualEdited = false;
+        leg.manualOverride = null;
+      });
+      saveAllSlipsState();
+      refreshSmartPollingState(true);
+      renderFilterTabs();
+      updateSummaryBanner();
+      renderCards();
+      syncEspnScores(true);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      const text = document.getElementById('toast-text');
+      text.textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-2');
+      }, 3000);
+    }
+
+    function copySummary() {
+      const slip = getActiveSlip();
+      const total = slip.legs.length;
+      let won = 0;
+      let lost = 0;
+      const lines = slip.legs.map(leg => {
+        const res = evaluateLeg(leg);
+        let icon = '⏳';
+        if (res.status === 'WON') { icon = '✅'; won++; }
+        else if (res.status === 'LIVE_COVERING') { icon = '🟢'; }
+        else if (res.status === 'LIVE_TRAILING') { icon = '🟡'; }
+        else if (res.status === 'LOST') { icon = '❌'; lost++; }
+        else if (res.status === 'PUSH') { icon = '➖'; }
+
+        const betStr = leg.betType === 'Spread'
+          ? `${leg.pickAbbr} ${formatSpread(leg.line)}`
+          : `${leg.pickAbbr} ML`;
+
+        const scoreStr = (leg.awayScore !== '' && leg.homeScore !== '')
+          ? ` (${leg.awayAbbr} ${leg.awayScore} - ${leg.homeAbbr} ${leg.homeScore})`
+          : ` [${leg.day} ${leg.time}]`;
+
+        return `${icon} ${betStr}${scoreStr}`;
+      });
+
+      const headerStatus = lost > 0
+        ? `❌ BUSTED (${won}/${total} Won)`
+        : won === total
+          ? `🏆 CASHED! ${slip.pays || ''}`
+          : `🔥 ALIVE (${won}/${total} Won)`;
+
+      const summaryText = [
+        `🏈 ${(slip.title || `${total}-LEG PARLAY`).toUpperCase()} (${slip.totalOdds || ''})`,
+        `${headerStatus} | ${slip.wager || ''} ➡️ ${slip.pays || ''}`,
+        `──────────────────────────`,
+        ...lines
+      ].join('\n');
+
+      const textarea = document.createElement('textarea');
+      textarea.value = summaryText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Parlay summary copied to clipboard!');
+      } catch (err) {
+        showToast('Unable to copy text');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // Export standalone HTML with the currently active slip baked into DEFAULT_SLIPS (safe for Google Sites — excludes personal API key)
+    function exportPreloadedHtml() {
+      try {
+        const active = JSON.parse(JSON.stringify(getActiveSlip()));
+        active.isDefault = true;
+        const bakedSlipsJson = JSON.stringify([active], null, 2);
+
+        let fullHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const startMarker = 'const DEFAULT_SLIPS = [';
+        const endMarker = '// Background ESPN official abbreviation';
+        const startIdx = fullHtml.indexOf(startMarker);
+        const endIdx = fullHtml.indexOf(endMarker);
+
+        if (startIdx !== -1 && endIdx !== -1) {
+          fullHtml =
+            fullHtml.slice(0, startIdx) +
+            `const DEFAULT_SLIPS = ${bakedSlipsJson};\n\n    ` +
+            fullHtml.slice(endIdx);
+        }
+
+        const safeSlug = (active.title || 'parlay-tracker')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)/g, '');
+
+        const blob = new Blob([fullHtml], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${safeSlug || 'parlay-tracker'}.html`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${safeSlug || 'parlay-tracker'}.html with active slip pre-loaded!`);
+      } catch (err) {
+        showToast('Export blocked in preview — copy HTML from editor');
+      }
+    }
+
+    // =========================================================================
+    // MULTI-SCREENSHOT BET SLIP SCANNER & OVERLAPPING DEDUPLICATION LOGIC
+    // =========================================================================
+
+    function populateReplaceSlipSelect() {
+      const sel = document.getElementById('replace-slip-select');
+      if (!sel) return;
+      sel.innerHTML = savedSlips.map(s => {
+        const count = Array.isArray(s.legs) ? s.legs.length : 0;
+        const selectedAttr = s.slipId === activeSlipId ? 'selected' : '';
+        return `<option value="${s.slipId}" ${selectedAttr}>${s.title} (${count} legs)</option>`;
+      }).join('');
+    }
+
+    function openScannerModal(mode = 'NEW') {
+      populateReplaceSlipSelect();
+      scannerTargetMode = mode;
+      setScannerTargetMode(mode);
+
+      const savedKey = localStorage.getItem(STORAGE_API_KEY) || '';
+      document.getElementById('gemini-api-key-input').value = savedKey;
+
+      document.getElementById('scanner-error-box').classList.add('hidden');
+      document.getElementById('extracted-review-box').classList.add('hidden');
+      document.getElementById('scanner-modal').classList.remove('hidden');
+    }
+
+    function closeScannerModal() {
+      document.getElementById('scanner-modal').classList.add('hidden');
+    }
+
+    function switchScannerTab(tab) {
+      const imgPanel = document.getElementById('scanner-image-panel');
+      const manPanel = document.getElementById('scanner-manual-panel');
+      const imgTabBtn = document.getElementById('tab-image-scan');
+      const manTabBtn = document.getElementById('tab-manual-add');
+
+      if (tab === 'IMAGE') {
+        imgPanel.classList.remove('hidden');
+        manPanel.classList.add('hidden');
+        imgTabBtn.className = 'pb-2.5 px-2 text-xs font-extrabold border-b-2 border-amber-400 text-amber-400 transition';
+        manTabBtn.className = 'pb-2.5 px-2 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition';
+      } else {
+        imgPanel.classList.add('hidden');
+        manPanel.classList.remove('hidden');
+        manTabBtn.className = 'pb-2.5 px-2 text-xs font-extrabold border-b-2 border-amber-400 text-amber-400 transition';
+        imgTabBtn.className = 'pb-2.5 px-2 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition';
+      }
+    }
+
+    function setScannerTargetMode(mode) {
+      scannerTargetMode = mode;
+      const newBtn = document.getElementById('mode-new-btn');
+      const replaceBtn = document.getElementById('mode-replace-btn');
+      const mergeBtn = document.getElementById('mode-merge-btn');
+      const picker = document.getElementById('replace-slip-picker');
+
+      const activeCls = 'px-2 py-1 rounded-md text-[11px] font-bold bg-amber-500 text-slate-950 transition';
+      const inactiveCls = 'px-2 py-1 rounded-md text-[11px] font-bold text-slate-400 hover:text-white transition';
+
+      if (newBtn) newBtn.className = mode === 'NEW' ? activeCls : inactiveCls;
+      if (replaceBtn) replaceBtn.className = mode === 'REPLACE' ? activeCls : inactiveCls;
+      if (mergeBtn) mergeBtn.className = mode === 'MERGE' ? activeCls : inactiveCls;
+      if (picker) picker.classList.toggle('hidden', mode !== 'REPLACE');
+    }
+
+    function saveApiKeyLocally(val) {
+      try {
+        localStorage.setItem(STORAGE_API_KEY, val.trim());
+      } catch (e) {}
+    }
+
+    function toggleApiKeyVisibility() {
+      const inp = document.getElementById('gemini-api-key-input');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleFilesSelected(event) {
+      const files = Array.from(event.target.files || []);
+      if (files.length === 0) return;
+      selectedImageFiles = [...selectedImageFiles, ...files];
+      event.target.value = '';
+      renderSelectedThumbnails();
+    }
+
+    function clearSelectedFiles() {
+      selectedImageFiles = [];
+      renderSelectedThumbnails();
+    }
+
+    function removeSelectedFile(idx) {
+      selectedImageFiles.splice(idx, 1);
+      renderSelectedThumbnails();
+    }
+
+    function renderSelectedThumbnails() {
+      const container = document.getElementById('selected-thumbs-container');
+      const grid = document.getElementById('selected-thumbs-grid');
+      const countEl = document.getElementById('selected-files-count');
+
+      if (selectedImageFiles.length === 0) {
+        container.classList.add('hidden');
+        grid.innerHTML = '';
+        return;
+      }
+
+      container.classList.remove('hidden');
+      countEl.textContent = `${selectedImageFiles.length} screenshot${selectedImageFiles.length > 1 ? 's' : ''} selected`;
+      grid.innerHTML = '';
+
+      selectedImageFiles.forEach((file, idx) => {
+        const url = URL.createObjectURL(file);
+        const cell = document.createElement('div');
+        cell.className = 'relative rounded-xl overflow-hidden border border-slate-700 bg-slate-900 aspect-[9/16]';
+        cell.innerHTML = `
+          <img src="${url}" alt="Screenshot ${idx + 1}" class="w-full h-full object-cover" />
+          <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/75 text-[10px] font-black text-amber-300">#${idx + 1}</span>
+          <button type="button" onclick="removeSelectedFile(${idx})" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center shadow">✕</button>
+        `;
+        grid.appendChild(cell);
+      });
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const result = reader.result || '';
+          const base64 = result.split(',')[1];
+          resolve({ mimeType: file.type || 'image/png', data: base64 });
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function processSlipScreenshots() {
+      const errBox = document.getElementById('scanner-error-box');
+      const reviewBox = document.getElementById('extracted-review-box');
+      const runBtn = document.getElementById('run-scan-btn');
+      const runLabel = document.getElementById('run-scan-label');
+
+      errBox.classList.add('hidden');
+      reviewBox.classList.add('hidden');
+
+      const apiKey = (document.getElementById('gemini-api-key-input').value || '').trim();
+      if (!apiKey) {
+        errBox.textContent = 'Please paste your free Gemini API Key above first (tap "Get free key ↗" to grab one from Google AI Studio).';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      if (selectedImageFiles.length === 0) {
+        errBox.textContent = 'Please select at least 1 bet slip screenshot first.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      runBtn.disabled = true;
+      runLabel.textContent = `Scanning & deduplicating ${selectedImageFiles.length} screenshot${selectedImageFiles.length > 1 ? 's' : ''}...`;
+
+      try {
+        const imageParts = await Promise.all(
+          selectedImageFiles.map(async (f) => {
+            const b64 = await fileToBase64(f);
+            return { inline_data: { mime_type: b64.mimeType, data: b64.data } };
+          })
+        );
+
+        const promptText = `You are a sportsbook bet slip parser. The user uploaded ${selectedImageFiles.length} screenshot(s) of a sports parlay bet slip (which may overlap if scrolled vertically).
+Extract every UNIQUE parlay leg across all images in top-to-bottom order, removing any duplicate legs that appear in overlapping regions of multiple screenshots.
+Also extract the slip-level details (sportsbook name, total odds, cash wager, to win amount, total payout).
+
+Return ONLY valid JSON matching this exact schema:
+{
+  "sportsbook": "Caesars Sportsbook",
+  "totalOdds": "+1250",
+  "wager": "$10.00",
+  "toWin": "$125.00",
+  "pays": "$135.00",
+  "legs": [
+    {
+      "sport": "nfl",
+      "pickTeam": "Philadelphia Eagles",
+      "pickAbbr": "PHI",
+      "betType": "Spread",
+      "line": -6.5,
+      "odds": "-110",
+      "awayTeam": "Philadelphia Eagles",
+      "awayAbbr": "PHI",
+      "homeTeam": "Dallas Cowboys",
+      "homeAbbr": "DAL",
+      "day": "SUN",
+      "time": "4:25 PM",
+      "awayAliases": ["PHI", "PHILADELPHIA"],
+      "homeAliases": ["DAL", "DALLAS"]
+    }
+  ]
+}
+
+Rules:
+- "sport" must be one of: "nfl", "ncaaf", "nba", "ncaab", "nhl", "mlb".
+- "betType" must be "Spread" or "Money Line".
+- If "betType" is "Money Line", set "line" to null. If "Spread", set "line" to a number (e.g., -7.0 or 3.5).
+- "day" must be a 3-letter uppercase day abbreviation like "THU", "FRI", "SAT", "SUN", "MON".
+- Include ESPN standard abbreviations in "awayAliases" and "homeAliases" (e.g., "UB" for Buffalo Bulls, "WSH" for Washington Commanders, "IU" or "IND" for Indiana).`;
+
+        const resp = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }, ...imageParts] }],
+              generationConfig: {
+                responseMimeType: 'application/json',
+                temperature: 0.1
+              }
+            })
+          }
+        );
+
+        if (!resp.ok) {
+          const errText = await resp.text();
+          throw new Error(`Gemini API error (${resp.status}): ${errText.slice(0, 180)}`);
+        }
+
+        const data = await resp.json();
+        const rawJsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(rawJsonText);
+
+        if (!parsed || !Array.isArray(parsed.legs) || parsed.legs.length === 0) {
+          throw new Error('Could not detect any parlay legs in those screenshots. Make sure the matchups and picks are clearly visible.');
+        }
+
+        // Client-side overlap deduplication pass
+        const seenKeys = new Set();
+        if (scannerTargetMode === 'MERGE') {
+          getActiveSlip().legs.forEach(existing => seenKeys.add(buildLegDedupKey(existing)));
+        }
+
+        let duplicatesRemoved = 0;
+        const uniqueNewLegs = [];
+
+        parsed.legs.forEach((rawLeg) => {
+          const normalizedLeg = {
+            id: 0,
+            sport: (rawLeg.sport || 'nfl').toLowerCase(),
+            pickTeam: rawLeg.pickTeam || rawLeg.pickAbbr || 'Pick',
+            pickAbbr: (rawLeg.pickAbbr || '').toUpperCase() || (rawLeg.pickTeam || 'PCK').slice(0, 3).toUpperCase(),
+            betType: (rawLeg.betType || '').toLowerCase().includes('money') ? 'Money Line' : 'Spread',
+            line: (rawLeg.betType || '').toLowerCase().includes('money') ? null : Number(rawLeg.line || 0),
+            odds: rawLeg.odds || '-110',
+            awayTeam: rawLeg.awayTeam || rawLeg.awayAbbr || 'Away',
+            awayAbbr: (rawLeg.awayAbbr || 'AWY').toUpperCase(),
+            homeTeam: rawLeg.homeTeam || rawLeg.homeAbbr || 'Home',
+            homeAbbr: (rawLeg.homeAbbr || 'HME').toUpperCase(),
+            day: (rawLeg.day || 'SUN').toUpperCase().slice(0, 3),
+            time: rawLeg.time || '',
+            kickoffIso: '',
+            awayScore: '',
+            homeScore: '',
+            gameState: 'PRE',
+            clockDetail: '',
+            source: 'SCHEDULED',
+            manualEdited: false,
+            manualOverride: null,
+            awayAliases: Array.isArray(rawLeg.awayAliases) ? rawLeg.awayAliases : [],
+            homeAliases: Array.isArray(rawLeg.homeAliases) ? rawLeg.homeAliases : [],
+            _checked: true
+          };
+
+          const key = buildLegDedupKey(normalizedLeg);
+          if (seenKeys.has(key)) {
+            duplicatesRemoved++;
+          } else {
+            seenKeys.add(key);
+            uniqueNewLegs.push(normalizedLeg);
+          }
+        });
+
+        pendingExtractedSlip = {
+          sportsbook: parsed.sportsbook || 'Sportsbook',
+          totalOdds: parsed.totalOdds || '',
+          wager: parsed.wager || '$10.00',
+          toWin: parsed.toWin || '',
+          pays: parsed.pays || '',
+          legs: uniqueNewLegs
+        };
+
+        // Populate Review UI
+        const totalCount = scannerTargetMode === 'MERGE'
+          ? getActiveSlip().legs.length + uniqueNewLegs.length
+          : uniqueNewLegs.length;
+
+        document.getElementById('extracted-summary-badge').textContent = scannerTargetMode === 'MERGE'
+          ? `Found ${uniqueNewLegs.length} new leg${uniqueNewLegs.length === 1 ? '' : 's'} to merge`
+          : `Extracted ${uniqueNewLegs.length} unique leg${uniqueNewLegs.length === 1 ? '' : 's'}`;
+
+        document.getElementById('extracted-dedup-note').textContent = duplicatesRemoved > 0
+          ? `${duplicatesRemoved} overlapping duplicate${duplicatesRemoved > 1 ? 's' : ''} removed`
+          : '0 duplicates';
+
+        document.getElementById('review-slip-title').value = scannerTargetMode === 'MERGE'
+          ? `${totalCount}-Leg Parlay Tracker`
+          : `${uniqueNewLegs.length}-Leg Parlay Tracker`;
+        document.getElementById('review-slip-wager').value = pendingExtractedSlip.wager || getActiveSlip().wager;
+        document.getElementById('review-slip-pays').value = pendingExtractedSlip.pays || getActiveSlip().pays;
+
+        const reviewList = document.getElementById('review-legs-list');
+        reviewList.innerHTML = '';
+        uniqueNewLegs.forEach((leg, idx) => {
+          const lineStr = leg.betType === 'Spread' ? ` ${formatSpread(leg.line)}` : ' ML';
+          const row = document.createElement('label');
+          row.className = 'flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800 cursor-pointer';
+          row.innerHTML = `
+            <div class="flex items-center gap-2 min-w-0">
+              <input type="checkbox" checked onchange="pendingExtractedSlip.legs[${idx}]._checked = this.checked" class="w-4 h-4 accent-amber-500 rounded" />
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-white truncate">${leg.pickTeam}${lineStr} <span class="text-slate-400 font-normal">(${leg.odds})</span></div>
+                <div class="text-[10px] text-slate-400 truncate">${leg.awayAbbr} @ ${leg.homeAbbr} • ${leg.day} ${leg.time} • ${leg.sport.toUpperCase()}</div>
+              </div>
+            </div>
+          `;
+          reviewList.appendChild(row);
+        });
+
+        reviewBox.classList.remove('hidden');
+      } catch (err) {
+        errBox.textContent = err.message || 'Failed to scan bet slip screenshots.';
+        errBox.classList.remove('hidden');
+      } finally {
+        runBtn.disabled = false;
+        runLabel.textContent = 'Scan & Deduplicate Screenshots';
+      }
+    }
+
+    function confirmAndApplyExtractedSlip() {
+      if (!pendingExtractedSlip) return;
+      const chosenLegs = pendingExtractedSlip.legs
+        .filter(l => l._checked !== false)
+        .map(l => {
+          const copy = { ...l };
+          delete copy._checked;
+          return copy;
+        });
+
+      if (chosenLegs.length === 0 && (scannerTargetMode === 'NEW' || scannerTargetMode === 'REPLACE')) {
+        showToast('Please select at least 1 leg');
+        return;
+      }
+
+      const customTitle = (document.getElementById('review-slip-title').value || '').trim();
+      const customWager = (document.getElementById('review-slip-wager').value || '').trim();
+      const customPays = (document.getElementById('review-slip-pays').value || '').trim();
+
+      if (scannerTargetMode === 'MERGE') {
+        const active = getActiveSlip();
+        const combined = [...active.legs, ...chosenLegs].map((l, idx) => ({ ...l, id: idx + 1 }));
+        active.legs = combined;
+        if (customTitle) active.title = customTitle;
+        if (customWager) active.wager = customWager;
+        if (customPays) active.pays = customPays;
+        if (pendingExtractedSlip.toWin) active.toWin = pendingExtractedSlip.toWin;
+        if (pendingExtractedSlip.totalOdds) active.totalOdds = pendingExtractedSlip.totalOdds;
+        showToast(`Merged ${chosenLegs.length} new leg${chosenLegs.length === 1 ? '' : 's'} into slip!`);
+      } else if (scannerTargetMode === 'REPLACE') {
+        const targetSelect = document.getElementById('replace-slip-select');
+        const targetId = targetSelect ? targetSelect.value : activeSlipId;
+        const targetSlip = savedSlips.find(s => s.slipId === targetId) || getActiveSlip();
+        const numberedLegs = chosenLegs.map((l, idx) => ({ ...l, id: idx + 1 }));
+
+        targetSlip.title = customTitle || `${numberedLegs.length}-Leg Parlay Tracker`;
+        targetSlip.sportsbook = pendingExtractedSlip.sportsbook || targetSlip.sportsbook || 'Sportsbook';
+        targetSlip.totalOdds = pendingExtractedSlip.totalOdds || '--';
+        targetSlip.wager = customWager || '$10.00';
+        targetSlip.toWin = pendingExtractedSlip.toWin || customPays || '--';
+        targetSlip.pays = customPays || '--';
+        targetSlip.legs = numberedLegs;
+
+        activeSlipId = targetSlip.slipId;
+        showToast(`Updated ${targetSlip.title}!`);
+      } else {
+        const newId = `slip_${Date.now()}`;
+        const numberedLegs = chosenLegs.map((l, idx) => ({ ...l, id: idx + 1 }));
+        const newSlipObj = {
+          slipId: newId,
+          title: customTitle || (numberedLegs.length === 1 ? 'Bet Tracker' : 'Parlay Tracker'),
+          sportsbook: pendingExtractedSlip.sportsbook || 'Sportsbook',
+          totalOdds: pendingExtractedSlip.totalOdds || '--',
+          wager: customWager || '$10.00',
+          toWin: pendingExtractedSlip.toWin || customPays || '--',
+          pays: customPays || '--',
+          isDefault: false,
+          legs: numberedLegs
+        };
+        savedSlips.unshift(newSlipObj);
+        activeSlipId = newId;
+        showToast(`Created ${newSlipObj.title}!`);
+      }
+
+      selectedImageFiles = [];
+      renderSelectedThumbnails();
+      closeScannerModal();
+      saveAllSlipsState();
+      switchActiveSlip(activeSlipId);
+    }
+
+    function addManualLegToCurrentSlip() {
+      const sport = document.getElementById('man-sport').value;
+      const day = document.getElementById('man-day').value;
+      const awayTeam = (document.getElementById('man-away').value || '').trim() || 'Away Team';
+      const awayAbbr = ((document.getElementById('man-away-abbr').value || '').trim() || awayTeam.slice(0, 3)).toUpperCase();
+      const homeTeam = (document.getElementById('man-home').value || '').trim() || 'Home Team';
+      const homeAbbr = ((document.getElementById('man-home-abbr').value || '').trim() || homeTeam.slice(0, 3)).toUpperCase();
+      const pickSide = document.getElementById('man-pick-side').value;
+      const betType = document.getElementById('man-bet-type').value;
+      const rawLine = document.getElementById('man-line').value;
+      const odds = (document.getElementById('man-odds').value || '-110').trim();
+
+      const active = getActiveSlip();
+      const newLeg = {
+        id: active.legs.length + 1,
+        sport,
+        pickTeam: pickSide === 'AWAY' ? awayTeam : homeTeam,
+        pickAbbr: pickSide === 'AWAY' ? awayAbbr : homeAbbr,
+        betType,
+        line: betType === 'Money Line' ? null : Number(rawLine || 0),
+        odds,
+        awayTeam,
+        awayAbbr,
+        homeTeam,
+        homeAbbr,
+        day,
+        time: '',
+        kickoffIso: '',
+        awayScore: '',
+        homeScore: '',
+        gameState: 'PRE',
+        clockDetail: '',
+        source: 'SCHEDULED',
+        manualEdited: false,
+        manualOverride: null
+      };
+
+      active.legs.push(newLeg);
+      if (!active.title || /^(?:\d+-Leg )?(?:Parlay|Bet) Tracker$/i.test(active.title)) {
+        active.title = active.legs.length === 1 ? 'Bet Tracker' : 'Parlay Tracker';
+      }
+      saveAllSlipsState();
+      closeScannerModal();
+      switchActiveSlip(active.slipId);
+      showToast(`Added ${newLeg.pickTeam} to parlay!`);
+    }
+
+    // Initialize App
+    renderSlipSwitcher();
+    updateHeaderAndFinancials();
+    renderFilterTabs();
+    refreshSmartPollingState(true);
+    updateSummaryBanner();
+    renderCards();
+    startSmartTicker();
+    syncEspnScores(false);
+  </script>
+
+</body></html>
